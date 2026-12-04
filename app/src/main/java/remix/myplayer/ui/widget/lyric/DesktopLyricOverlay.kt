@@ -48,10 +48,8 @@ import remix.myplayer.data.prefs.DesktopLyricPrefs.Companion.HIDE_PANEL_DELAY
 import remix.myplayer.lyric.CurrentNextLyricsLine
 import remix.myplayer.lyric.LyricManager
 import remix.myplayer.service.Command
-import remix.myplayer.service.playback.MusicStateSource
 import remix.myplayer.ui.dialog.ColorSpace
 import remix.myplayer.ui.theme.ThemeController
-import remix.myplayer.ui.widget.app.rememberSmoothPosition
 import remix.myplayer.util.MusicUtil.makeCmdIntent
 import remix.myplayer.util.Util.sendLocalBroadcast
 import remix.myplayer.util.ext.CenterInBox
@@ -152,7 +150,6 @@ fun DesktopLyricOverlay(
 
     DesktopLyricLines(
       lyricManager = lyricManager,
-      uiState = uiState,
       firstLineSize = firstLineSize,
       secondLineSize = secondLineSize,
       sungColor = sungColor,
@@ -282,25 +279,13 @@ fun DesktopLyricOverlay(
 @Composable
 private fun DesktopLyricLines(
   lyricManager: LyricManager,
-  uiState: DesktopLyricUiState,
   firstLineSize: Float,
   secondLineSize: Float,
   sungColor: Color,
   unSungColor: Color,
   translationColor: Color
 ) {
-  val playbackState by MusicStateSource.playbackUiState.collectAsStateWithLifecycle()
-  val progressState by MusicStateSource.progressState.collectAsStateWithLifecycle()
-
-  val smoothPosition = rememberSmoothPosition(
-    position = progressState.position,
-    duration = progressState.duration,
-    isPlaying = playbackState.isPlaying,
-    speed = playbackState.speed
-  )
-
-  val currentLyric = uiState.currentLyricLine
-  val currentLine = currentLyric.currentLine
+  val lyric = rememberLyricLineState(lyricManager)
 
   Column(
     modifier = Modifier.fillMaxWidth(),
@@ -311,28 +296,15 @@ private fun DesktopLyricLines(
       sungColor = sungColor,
       unSungColor = unSungColor,
       fontSize = firstLineSize.sp,
-      progress = if (currentLine != null) {
-        LyricManager.computeLineProgress(
-          line = currentLyric.currentLine,
-          time = smoothPosition + lyricManager.offset,
-          endTime = currentLyric.nextLine?.time ?: (progressState.duration + lyricManager.offset)
-        )
-      } else {
-        null
-      },
-      line = currentLine
+      progress = lyric.progress,
+      line = lyric.line
     )
 
-    val isTranslation = !currentLine?.translation.isNullOrBlank()
     Text(
-      text = if (isTranslation) {
-        currentLine.translation!!
-      } else {
-        // 翻译和下一行歌词都没有时显示省略号
-        (currentLyric.nextLine?.content ?: "").ifBlank { ELLIPSIS }
-      },
+      // 翻译和下一行歌词都没有时显示省略号
+      text = lyric.secondText.ifBlank { ELLIPSIS },
       style = TextStyle(
-        color = if (isTranslation) translationColor else unSungColor,
+        color = if (lyric.isTranslation) translationColor else unSungColor,
         fontSize = secondLineSize.sp,
         shadow = Shadow(
           color = Color.Black,

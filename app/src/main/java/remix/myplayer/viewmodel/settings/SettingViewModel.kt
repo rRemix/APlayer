@@ -137,7 +137,8 @@ class SettingViewModel @Inject constructor(
     playingScreen = PlayingScreenSettings(
       background = settingPrefs.playingScreenBackground,
       bottom = settingPrefs.playingScreenBottom,
-      keepScreenOn = settingPrefs.keepScreenOn
+      keepScreenOn = settingPrefs.keepScreenOn,
+      miniLyric = settingPrefs.showMiniLyric
     ),
     cover = CoverSettings(
       loadLocalEmbeddedCover = settingPrefs.loadLocalEmbeddedCover,
@@ -416,6 +417,11 @@ class SettingViewModel @Inject constructor(
   fun setKeepScreenOn(enabled: Boolean) {
     settingPrefs.keepScreenOn = enabled
     _settingsState.update { it.copy(playingScreen = it.playingScreen.copy(keepScreenOn = enabled)) }
+  }
+
+  fun setShowMiniLyric(enabled: Boolean) {
+    settingPrefs.showMiniLyric = enabled
+    _settingsState.update { it.copy(playingScreen = it.playingScreen.copy(miniLyric = enabled)) }
   }
 
   // -------- Cover 分组 ----------

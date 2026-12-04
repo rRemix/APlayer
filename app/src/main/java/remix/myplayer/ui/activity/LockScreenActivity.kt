@@ -58,18 +58,16 @@ import coil3.compose.AsyncImage
 import coil3.toBitmap
 import remix.myplayer.ui.widget.library.rememberCoverRequest
 import remix.myplayer.R
-import remix.myplayer.lyric.CurrentNextLyricsLine
 import remix.myplayer.lyric.LyricManager
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
 import remix.myplayer.service.MusicService.Companion.EXTRA_COMMAND
-import remix.myplayer.service.playback.MusicStateSource
 import remix.myplayer.service.playback.PlaybackUiState
 import remix.myplayer.ui.activity.base.BaseMusicActivity
 import remix.myplayer.ui.blur.StackBlurManager
 import remix.myplayer.ui.theme.LocalTheme
-import remix.myplayer.ui.widget.app.rememberSmoothPosition
 import remix.myplayer.ui.widget.lyric.LyricSingleLine
+import remix.myplayer.ui.widget.lyric.rememberLyricLineState
 import remix.myplayer.util.ColorUtil
 import remix.myplayer.util.Util.sendLocalBroadcast
 import remix.myplayer.util.ext.clickableWithoutRipple
@@ -112,8 +110,7 @@ class LockScreenActivity : BaseMusicActivity() {
 
     setContent {
       val state by vm.playbackUiState.collectAsStateWithLifecycle()
-      val currentLyricLine by lyricManager.currentNextLyricsLine.collectAsStateWithLifecycle()
-      LockScreen(state, currentLyricLine, lyricManager)
+      LockScreen(state, lyricManager)
     }
 
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
@@ -137,7 +134,6 @@ class LockScreenActivity : BaseMusicActivity() {
 @Composable
 private fun LockScreen(
   playbackUiState: PlaybackUiState,
-  currentLyric: CurrentNextLyricsLine,
   lyricManager: LyricManager
 ) {
   val context = LocalContext.current
@@ -145,15 +141,7 @@ private fun LockScreen(
   val screenWidth = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
   val offsetX = remember { Animatable(0f) }
   val scope = rememberCoroutineScope()
-  val playbackState by MusicStateSource.playbackUiState.collectAsStateWithLifecycle()
-  val progressState by MusicStateSource.progressState.collectAsStateWithLifecycle()
-
-  val smoothPosition = rememberSmoothPosition(
-    position = progressState.position,
-    duration = progressState.duration,
-    isPlaying = playbackState.isPlaying,
-    speed = playbackState.speed
-  )
+  val lyric = rememberLyricLineState(lyricManager)
 
   Box(
     modifier = Modifier
@@ -314,31 +302,17 @@ private fun LockScreen(
           .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
       ) {
-        val currentLine = currentLyric.currentLine
         LyricSingleLine(
           sungColor = Color(swatch.bodyTextColor),
           unSungColor = Color(swatch.bodyTextColor).copy(alpha = 0.45f),
           fontSize = 16.sp,
           useShadow = false,
-          progress = if (currentLine != null) {
-            LyricManager.computeLineProgress(
-              line = currentLine,
-              time = smoothPosition + lyricManager.offset,
-              endTime = currentLyric.nextLine?.time ?: (progressState.duration + lyricManager.offset)
-            )
-          } else {
-            null
-          },
-          line = currentLine
+          progress = lyric.progress,
+          line = lyric.line
         )
         Spacer(modifier = Modifier.height(8.dp))
-        val secondLine = if (!currentLine?.translation.isNullOrBlank()) {
-          currentLine.translation!!
-        } else {
-          currentLyric.nextLine?.content ?: ""
-        }
         Text(
-          secondLine,
+          lyric.secondText,
           fontSize = 16.sp,
           color = Color(swatch.bodyTextColor).copy(alpha = 0.85f),
           maxLines = 1,

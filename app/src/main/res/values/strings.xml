@@ -431,6 +431,8 @@
   <string name="clear_download_cover">Clear the downloaded covers?</string>
   <string name="updating">Updating</string>
   <string name="playing_screen">Now playing screen</string>
+  <string name="cover_lyrics_title">Mini lyrics</string>
+  <string name="cover_lyrics_tip">Show the current lyrics below the album cover</string>
   <string name="show_on_bottom">Display of bottom control</string>
   <string name="show_of_bottom_tip">Option to toggle next song or volume controls</string>
   <string name="show_next_song_only">Show next song only</string>

@@ -428,6 +428,8 @@
   <string name="clear_download_cover">是否清除已經下載的封面</string>
   <string name="updating">更新中</string>
   <string name="playing_screen">播放頁面</string>
+  <string name="cover_lyrics_title">Mini歌詞</string>
+  <string name="cover_lyrics_tip">在專輯封面下方顯示目前播放的歌詞</string>
   <string name="show_on_bottom">底部顯示</string>
   <string name="show_of_bottom_tip">是否顯示下一首或者音量控制</string>
   <string name="show_next_song_only">僅顯示下一首</string>
