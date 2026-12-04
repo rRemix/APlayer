@@ -57,6 +57,7 @@ import remix.myplayer.ui.screen.setting.logic.play.ListLoopLogic
 import remix.myplayer.ui.screen.setting.logic.play.PlayFadeLogic
 import remix.myplayer.ui.screen.setting.logic.play.ReplayGainLogic
 import remix.myplayer.ui.screen.setting.logic.play.SkipIntroOutroLogic
+import remix.myplayer.ui.screen.setting.logic.playingscreen.MiniLyricLogic
 import remix.myplayer.ui.screen.setting.logic.playingscreen.KeepScreenOnLogic
 import remix.myplayer.ui.screen.setting.logic.playingscreen.PlayingCoverAnimationLogic
 import remix.myplayer.ui.screen.setting.logic.playingscreen.PlayingScreenBackgroundLogic
@@ -256,6 +257,8 @@ private fun LibraryPreferenceItems() {
 @Composable
 private fun PlayingScreenPreferenceItems() {
   PlayingScreenBackgroundLogic()
+
+  MiniLyricLogic()
 
   PlayingScreenBottomLogic()
 

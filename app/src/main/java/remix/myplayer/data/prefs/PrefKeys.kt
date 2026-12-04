@@ -136,6 +136,9 @@ object PrefKeys {
     /** 播放界面底部显示 */
     const val BOTTOM_OF_NOW_PLAYING_SCREEN = "bottom_of_now_playing_screen"
 
+    /** 是否显示封面页歌词 */
+    const val SHOW_MINI_LYRIC = "show_mini_lyric"
+
     /** 倍速播放 */
     const val SPEED = "speed"
 

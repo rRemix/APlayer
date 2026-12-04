@@ -192,6 +192,7 @@ class SettingPrefs @Inject constructor(
     BOTTOM_SHOW_BOTH
   )
   var keepScreenOn by PrefsDelegate(sp, PrefKeys.Setting.SCREEN_ALWAYS_ON, false)
+  var showMiniLyric by PrefsDelegate(sp, PrefKeys.Setting.SHOW_MINI_LYRIC, false)
 
   var loadLocalEmbeddedCover by PrefsDelegate(sp, PrefKeys.Setting.LOAD_LOCAL_EMBEDDED_COVER, false)
   var loadRemoteEmbeddedCover by PrefsDelegate(sp, PrefKeys.Setting.LOAD_REMOTE_EMBEDDED_COVER, true)

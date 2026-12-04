@@ -431,6 +431,8 @@
   <string name="clear_download_cover">Czy wyczyścić pobrane okładki?</string>
   <string name="updating">Aktualizowanie...</string>
   <string name="playing_screen">Ekran teraz odtwarzane</string>
+  <string name="cover_lyrics_title">Mini tekst utworu</string>
+  <string name="cover_lyrics_tip">Wyświetlaj bieżący tekst utworu pod okładką albumu</string>
   <string name="show_on_bottom">Widok dolnego paska kontrolnego</string>
   <string name="show_of_bottom_tip">Pozwala wybrać wyświetlanie następnego utworu lub kontroli głośności</string>
   <string name="show_next_song_only">Pokazuj tylko następny utwór</string>

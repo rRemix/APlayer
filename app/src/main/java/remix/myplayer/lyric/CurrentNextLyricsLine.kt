@@ -6,6 +6,6 @@ data class CurrentNextLyricsLine(
   val nextLine: LyricLine?,
 ) {
   companion object {
-    val SEARCHING = CurrentNextLyricsLine(LyricLine.Companion.LYRICS_LINE_SEARCHING, null, null)
+    val SEARCHING = CurrentNextLyricsLine(LyricLine.LYRICS_LINE_SEARCHING, null, null)
   }
 }

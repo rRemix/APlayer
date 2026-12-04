@@ -74,6 +74,7 @@ data class PlayingScreenSettings(
   val background: Int,
   val bottom: Int,
   val keepScreenOn: Boolean,
+  val miniLyric: Boolean,
 )
 
 @Stable

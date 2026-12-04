@@ -1,6 +1,7 @@
 package remix.myplayer.ui.widget.lyric
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -9,6 +10,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -20,20 +22,30 @@ import remix.myplayer.lyric.LyricLine
 import remix.myplayer.lyric.PerWordLyricLine
 import remix.myplayer.ui.widget.lyric.PerWordLyricHelper.drawPerWordOverlay
 
+/**
+ * 单行歌词。
+ *
+ * @param horizontalAlignment 文本横向对齐方式，默认居中。文本宽度不超过可用宽度时生效；
+ *   文本超宽时仍保持原有行为（普通歌词按 [progress] 横向滚动，逐字歌词以当前进度字居中），
+ *   此时对齐方式不生效。
+ */
 @Composable
 fun LyricSingleLine(
   sungColor: Color,
   unSungColor: Color,
   fontSize: TextUnit,
+  fontWeight: FontWeight = FontWeight.Bold,
   useShadow: Boolean = true,
+  horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
   progress: Double?,
   line: LyricLine?
 ) {
   val textMeasurer = rememberTextMeasurer()
+  val layoutDirection = LocalLayoutDirection.current
   val content = (line?.content ?: "").ifBlank { ELLIPSIS }
   val baseStyle = TextStyle(
     fontSize = fontSize,
-    fontWeight = FontWeight.Bold,
+    fontWeight = fontWeight,
     shadow = if (useShadow) {
       Shadow(
         color = Color.Black,
@@ -71,15 +83,20 @@ fun LyricSingleLine(
         val textWidth = layoutUnsung.size.width.toFloat()
         val textHeight = layoutUnsung.size.height.toFloat()
         val dy = ((size.height - textHeight) / 2f).coerceAtLeast(0f)
-        val areaW = size.width.toFloat()
+        val areaW = size.width
+
+        // 文本可完整放下时的绘制起点，由 horizontalAlignment 决定（默认居中）
+        val alignedDx = horizontalAlignment
+          .align(layoutUnsung.size.width, areaW.toInt(), layoutDirection)
+          .toFloat()
 
         if (!isPerWord || progress == null) {
-          // 普通歌词：居中或滚动
+          // 普通歌词：按对齐方式摆放，超宽时随进度滚动
           val minDx = areaW - textWidth
           val p = (progress?.toFloat() ?: 0f).coerceIn(0f, 1f)
 
           val dx = if (areaW >= textWidth) {
-            (areaW - textWidth) / 2f
+            alignedDx
           } else {
             (minDx * p).coerceIn(minDx, 0f)
           }
@@ -101,11 +118,11 @@ fun LyricSingleLine(
             }
           }
 
-          // 文本超宽时，保持 cut 在视图中间；否则居中
+          // 文本超宽时，保持 cut 在视图中间；否则按对齐方式摆放
           val dx = if (textWidth > areaW) {
             (areaW / 2f - cutX).coerceIn(areaW - textWidth, 0f)
           } else {
-            (areaW - textWidth) / 2f
+            alignedDx
           }
 
           translate(left = dx, top = dy) {
@@ -130,7 +147,13 @@ fun LyricSingleLine(
       overflow = TextOverflow.Ellipsis
     )
 
-    val width = layoutResult.size.width.coerceIn(constraints.minWidth, constraints.maxWidth)
+    // 占满可用宽度，横向摆放完全交给 horizontalAlignment（与 LyricMultiLine 一致）；
+    // 宽度无界（如横向滚动容器）时退化为自适应文字宽度
+    val width = if (constraints.hasBoundedWidth) {
+      constraints.maxWidth
+    } else {
+      layoutResult.size.width.coerceAtLeast(constraints.minWidth)
+    }
     val height = layoutResult.size.height.coerceIn(constraints.minHeight, constraints.maxHeight)
 
     layout(width, height) {

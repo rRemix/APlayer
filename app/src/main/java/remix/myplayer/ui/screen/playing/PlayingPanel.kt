@@ -82,19 +82,26 @@ private fun Portrait() {
     ) { page ->
       when (page) {
         0 -> {
-          Box(
-            contentAlignment = Alignment.Center,
+          Column(
             modifier = Modifier
               .fillMaxSize()
+              .padding(horizontal = 16.dp)
               .clipToBounds()
           ) {
             PlayingCover(
               modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp)
                 .fillMaxWidth()
                 .aspectRatio(1f),
               song = playbackState.song
             )
+            if (settingState.playingScreen.miniLyric) {
+              PlayingMiniLyric(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(top = 16.dp),
+                pagerState = pagerState, swatch = swatch
+              )
+            }
           }
         }
 
