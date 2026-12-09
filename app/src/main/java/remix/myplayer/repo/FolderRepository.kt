@@ -20,7 +20,12 @@ class FolderRepoImpl @Inject constructor(
 ) : FolderRepository {
   override fun observeFolders(): Flow<List<Folder>> = songs.observeSongs().map { songs ->
     songs.groupBy { it.data.substringBeforeLast('/', "") }.map { (id, tracks) ->
-      Folder(id.substringAfterLast('/'), tracks.size, id)
+      Folder(
+        name = id.substringAfterLast('/'),
+        count = tracks.size,
+        path = id,
+        dateModified = tracks.maxOf { it.dateModified }
+      )
     }
   }.combine(settings.observe(PrefKeys.Setting.FOLDER_SORT_ORDER) { folderSortOrder }) { items, order ->
     ItemsSorter.sortedFolders(items, order)

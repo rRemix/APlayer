@@ -161,6 +161,8 @@ object ItemsSorter {
       val compareResult = when (sortOrder) {
         SortOrder.FOLDER_A_Z -> compare(o1.name ?: o1.path, o2.name ?: o2.path, collator)
         SortOrder.FOLDER_Z_A -> compare(o2.name ?: o2.path, o1.name ?: o1.path, collator)
+        SortOrder.DATE -> o1.dateModified.compareTo(o2.dateModified)
+        SortOrder.DATE_DESC -> o2.dateModified.compareTo(o1.dateModified)
         else -> 0
       }
       if (compareResult != 0) compareResult else compare(o1.path, o2.path, collator)

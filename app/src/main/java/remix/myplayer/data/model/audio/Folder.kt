@@ -10,7 +10,9 @@ import java.io.Serial
 data class Folder(
   val name: String?,
   val count: Int,
-  val path: String
+  val path: String,
+  /** Latest modification time among this folder's songs, in epoch milliseconds. */
+  val dateModified: Long = 0
 ) : APlayerModel {
 
   override fun getKey(): String {

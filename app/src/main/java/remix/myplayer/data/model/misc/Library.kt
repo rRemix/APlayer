@@ -62,7 +62,9 @@ data class Library(
 
       TAG_FOLDER -> listOf(
         R.string.name,
-        R.string.name_desc
+        R.string.name_desc,
+        R.string.date_modify,
+        R.string.date_modify_desc
       )
 
       else -> throw IllegalArgumentException("unknown tag: $tag")
@@ -108,7 +110,9 @@ data class Library(
 
       TAG_FOLDER -> listOf(
         SortOrder.FOLDER_A_Z,
-        SortOrder.FOLDER_Z_A
+        SortOrder.FOLDER_Z_A,
+        SortOrder.DATE,
+        SortOrder.DATE_DESC
       )
 
       else -> throw IllegalArgumentException("unknown tag: $tag")
