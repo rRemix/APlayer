@@ -8,6 +8,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import remix.myplayer.data.model.audio.APlayerModel
+import remix.myplayer.data.model.audio.Album
+import remix.myplayer.data.model.audio.Artist
+import remix.myplayer.data.model.audio.Folder
+import remix.myplayer.data.model.audio.Genre
+import remix.myplayer.data.model.audio.PlayList
+import remix.myplayer.data.model.audio.Song
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,18 +28,38 @@ import javax.inject.Singleton
 class CoverPrefs @Inject constructor(
   @ApplicationContext context: Context
 ) : AbstractPref(context, "CoverCache") {
-  // Combines global and per-cover revisions with a memory-only refresh count.
-  private val _revisions = MutableStateFlow(
-    sp.all.filterValues { it is Long }.mapValues { it.value as Long }
+
+  data class RevisionState(
+    val global: Long = 0L,
+    val keys: Map<String, Long> = emptyMap(),
+    val memory: Long = 0L
+  ) {
+    fun diskRevision(key: String): String = "$global:${keys[key] ?: 0L}"
+
+    fun memoryRevision(key: String): String = "${diskRevision(key)}:$memory"
+
+    fun revision(key: String): Revision {
+      val disk = diskRevision(key)
+      return Revision(disk = disk, memory = "$disk:$memory")
+    }
+  }
+
+  data class Revision(
+    val disk: String,
+    val memory: String
   )
+
+  private val _revisions = MutableStateFlow(loadPersistedState())
   val revisions = _revisions.asStateFlow()
 
-  fun memoryRevision(key: String): String = buildMemoryRevision(_revisions.value, key)
+  fun revision(key: String): Revision = _revisions.value.revision(key)
 
-  fun diskRevision(key: String): String = buildDiskRevision(_revisions.value, key)
+  fun memoryRevision(key: String): String = _revisions.value.memoryRevision(key)
 
-  fun observeMemoryRevision(key: String): Flow<String> = revisions
-    .map { buildMemoryRevision(it, key) }
+  fun diskRevision(key: String): String = _revisions.value.diskRevision(key)
+
+  fun observeRevision(key: String): Flow<Revision> = revisions
+    .map { it.revision(key) }
     .distinctUntilChanged()
 
   /** Invalidates the specified cover in both memory and disk caches. */
@@ -44,42 +71,56 @@ class CoverPrefs @Inject constructor(
     val distinctKeys = keys.toSet()
     if (distinctKeys.isEmpty()) return
 
-    val currentRevisions = _revisions.value
-    val updatedRevisions = distinctKeys.associateWith { key ->
-      (currentRevisions[key] ?: 0L) + 1
+    val current = _revisions.value
+    val updatedKeys = distinctKeys.associateWith { key ->
+      (current.keys[key] ?: 0L) + 1
     }
     sp.edit {
-      updatedRevisions.forEach { (key, revision) -> putLong(key, revision) }
+      updatedKeys.forEach { (key, revision) -> putLong(key, revision) }
     }
-    _revisions.value = currentRevisions + updatedRevisions
+    _revisions.value = current.copy(keys = current.keys + updatedKeys)
   }
 
   /** Invalidates all covers in both memory and disk caches. */
   @Synchronized
   fun invalidateAll() {
-    val nextGlobalRevision = (_revisions.value[GLOBAL_REVISION_KEY] ?: 0L) + 1
+    val nextGlobal = _revisions.value.global + 1
     sp.edit {
       clear()
-      putLong(GLOBAL_REVISION_KEY, nextGlobalRevision)
+      putLong(GLOBAL_REVISION_KEY, nextGlobal)
     }
-    _revisions.value = mapOf(GLOBAL_REVISION_KEY to nextGlobalRevision)
+    _revisions.value = RevisionState(global = nextGlobal)
   }
 
   /** Invalidates all memory cache keys while preserving disk cache keys. */
   @Synchronized
   fun refreshMemory() {
-    val nextRefreshCount = (_revisions.value[MEMORY_REFRESH_KEY] ?: 0L) + 1
-    _revisions.value += MEMORY_REFRESH_KEY to nextRefreshCount
+    val current = _revisions.value
+    _revisions.value = current.copy(memory = current.memory + 1)
   }
 
-  private fun buildDiskRevision(revisions: Map<String, Long>, key: String): String =
-    "${revisions[GLOBAL_REVISION_KEY] ?: 0L}:${revisions[key] ?: 0L}"
+  private fun loadPersistedState(): RevisionState {
+    val persisted = sp.all.filterValues { it is Long }.mapValues { it.value as Long }
+    return RevisionState(
+      global = persisted[GLOBAL_REVISION_KEY] ?: 0L,
+      keys = persisted - GLOBAL_REVISION_KEY
+    )
+  }
 
-  private fun buildMemoryRevision(revisions: Map<String, Long>, key: String): String =
-    "${buildDiskRevision(revisions, key)}:${revisions[MEMORY_REFRESH_KEY] ?: 0L}"
+  companion object {
+    private const val GLOBAL_REVISION_KEY = "*"
 
-  private companion object {
-    const val GLOBAL_REVISION_KEY = "*"
-    const val MEMORY_REFRESH_KEY = "_memory_refresh"
+    fun playlistKey(id: Long): String = "playlist:$id"
+
+    fun keyOf(model: APlayerModel): String = when (model) {
+      is Song -> "song:${model.getKey()}"
+      is Album -> "album:${model.albumId}"
+      is Artist -> "artist:${model.artistId}"
+      is PlayList -> playlistKey(model.id)
+      is Genre -> "genre:${model.id}"
+      // Folder headers observe revisions, but load their individual song covers.
+      is Folder -> "folder:${model.path}"
+      else -> error("unknown model")
+    }
   }
 }

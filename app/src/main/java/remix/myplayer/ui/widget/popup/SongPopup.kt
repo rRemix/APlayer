@@ -87,7 +87,7 @@ private fun SongDropdownMenu(
     if (song.artistDetailRoute() != null) add(R.string.go_to_artist)
     if (song.albumDetailRoute() != null) add(R.string.go_to_album)
     if (song.isLocal()) add(R.string.song_edit)
-//    add(R.string.set_album_cover)
+    if (song.isLocal() && song.albumId > 0) add(R.string.set_album_cover)
     add(R.string.collect)
     if (song.isLocal()) {
       add(R.string.share)

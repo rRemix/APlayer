@@ -29,7 +29,7 @@ class AppWidgetUpdater @Inject constructor(
       val name = intent.getStringExtra(BaseAppwidget.EXTRA_WIDGET_NAME)
       val appIds = intent.getIntArrayExtra(BaseAppwidget.EXTRA_WIDGET_IDS)
       Timber.v("name: $name appIds: $appIds")
-      widgets[name]?.updateWidget(context, appIds, true, primaryColor())
+      widgets[name]?.updateWidget(context, appIds, primaryColor())
     }
   }
 
@@ -70,10 +70,15 @@ class AppWidgetUpdater @Inject constructor(
     desktopWidgetJob = null
   }
 
+  fun release() {
+    stop()
+    widgets.values.forEach { it.releaseCover() }
+  }
+
   private fun fullUpdate(context: Context) {
     val primaryColor = primaryColor()
     widgets.forEach {
-      it.value.updateWidget(context, null, true, primaryColor)
+      it.value.updateWidget(context, null, primaryColor)
     }
   }
 

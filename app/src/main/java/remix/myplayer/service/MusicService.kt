@@ -59,6 +59,7 @@ import remix.myplayer.repo.HistoryRepository
 import remix.myplayer.repo.MusicSourceRepository
 import remix.myplayer.repo.PlayListRepository
 import remix.myplayer.repo.SongRepository
+import remix.myplayer.repo.usecase.GetItemSongsUseCase
 import remix.myplayer.repo.SongQuery
 import remix.myplayer.repo.MediaStoreLibrary
 import remix.myplayer.repo.SongMetadataRepository
@@ -132,6 +133,9 @@ class MusicService : BaseService(),
 
   @Inject
   lateinit var songRepository: SongRepository
+
+  @Inject
+  lateinit var getItemSongs: GetItemSongsUseCase
 
   @Inject
   lateinit var mediaStoreLibrary: MediaStoreLibrary
@@ -750,7 +754,7 @@ class MusicService : BaseService(),
     skipIntroOutroJob?.cancel()
     skipIntroOutroJob = null
     playbackFavoriteState.cancelLookup()
-    appWidgetUpdater.stop()
+    appWidgetUpdater.release()
     cancel()
 
     EQHelper.releaseCurrentAudioSession(this)
@@ -1176,7 +1180,7 @@ class MusicService : BaseService(),
     launch {
       songMetadataRepository.invalidate(newSong.songIdentity)
       mediaStoreLibrary.refresh()
-      val scanned = songRepository.resolveSongs(listOf(newSong.songIdentity)).firstOrNull() ?: newSong
+      val scanned = songRepository.songByIdentity(newSong.songIdentity) ?: newSong
       playback.replaceSong(scanned)
       lyricManager.clearCache(scanned)
       lyricManager.updateLyrics(scanned)
@@ -1231,8 +1235,7 @@ class MusicService : BaseService(),
         tryLaunch {
           val playlist = playListRepository.getFavorite() ?: return@tryLaunch
 
-          val songs =
-            withContext(Dispatchers.IO) { songRepository.getSongs(listOf(playlist)) }
+          val songs = getItemSongs(playlist)
 
           if (songs.isEmpty()) {
             MessageNotifier.show(R.string.list_is_empty)
@@ -1250,7 +1253,7 @@ class MusicService : BaseService(),
       ACTION_SHORTCUT_LASTADDED -> {
         tryLaunch {
           val songs = withContext(Dispatchers.IO) {
-            songRepository.getSongs(SongQuery(addedAfter = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L))
+            songRepository.localSongs(SongQuery(addedAfter = System.currentTimeMillis() - 7 * 24 * 3600 * 1000L))
           }
           if (songs.isEmpty()) {
             MessageNotifier.show(R.string.list_is_empty)

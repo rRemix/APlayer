@@ -361,7 +361,7 @@ object EQHelper {
 
   private fun isValidAudioSessionId(sessionId: Int): Boolean {
     return sessionId != AudioEffect.ERROR_BAD_VALUE &&
-        sessionId != AudioManager.AUDIO_SESSION_ID_GENERATE
+      sessionId != AudioManager.AUDIO_SESSION_ID_GENERATE
   }
 
   const val REQUEST_EQ = 0

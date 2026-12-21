@@ -22,8 +22,8 @@ import javax.inject.Inject
 
 interface GenreRepository {
   fun observeGenres(): Flow<List<Genre>>
-  fun observeSongs(genreId: Long, sortOrder: String? = null): Flow<List<Song>>
-  suspend fun getSongs(genreId: Long, sortOrder: String? = null): List<Song>
+  fun observeSongs(genreId: Long): Flow<List<Song>>
+  suspend fun getSongs(genreId: Long): List<Song>
 }
 
 class GenreRepoImpl @Inject constructor(
@@ -56,12 +56,13 @@ class GenreRepoImpl @Inject constructor(
     ItemsSorter.sortedGenres(items, order)
   }.flowOn(Dispatchers.IO)
 
-  override fun observeSongs(genreId: Long, sortOrder: String?): Flow<List<Song>> = observeLocalSongs()
-    .map { ItemsSorter.sortedSongs(members(genreId, it), sortOrder) }.flowOn(Dispatchers.IO)
+  override fun observeSongs(genreId: Long): Flow<List<Song>> = observeLocalSongs()
+    .map { members(genreId, it) }
+    .flowOn(Dispatchers.IO)
 
-  override suspend fun getSongs(genreId: Long, sortOrder: String?): List<Song> = withContext(Dispatchers.IO) {
+  override suspend fun getSongs(genreId: Long): List<Song> = withContext(Dispatchers.IO) {
     library.ensureLoaded()
-    ItemsSorter.sortedSongs(members(genreId, library.snapshots.value.songs), sortOrder)
+    members(genreId, library.snapshots.value.songs)
   }
 
   private fun observeLocalSongs(): Flow<List<Song>> = library.snapshots

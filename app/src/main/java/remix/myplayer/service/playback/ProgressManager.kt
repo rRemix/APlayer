@@ -20,7 +20,8 @@ import remix.myplayer.data.prefs.PlaybackRecordPrefs
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.data.prefs.playbackSourceKey
 import remix.myplayer.repo.PlayListRepository
-import remix.myplayer.repo.SongRepository
+import remix.myplayer.repo.usecase.GetItemSongsUseCase
+import remix.myplayer.repo.usecase.SongSortPolicy
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
@@ -28,7 +29,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class ProgressManager @Inject constructor(
   private val settingPrefs: SettingPrefs,
   private val playbackRecordPrefs: PlaybackRecordPrefs,
-  private val songRepository: SongRepository,
+  private val getItemSongs: GetItemSongsUseCase,
   private val playListRepository: PlayListRepository
 ) {
 
@@ -177,7 +178,7 @@ class ProgressManager @Inject constructor(
     val record = playbackRecordPrefs.getPlaybackRecord(key) ?: return false
     return try {
       withContext(Dispatchers.IO) {
-        songRepository.getSongs(listOf(model)).any { it.songIdentity == record.songIdentity }
+        getItemSongs(model, SongSortPolicy.ORIGINAL).any { it.songIdentity == record.songIdentity }
       }
     } catch (e: CancellationException) {
       throw e
@@ -210,9 +211,7 @@ class ProgressManager @Inject constructor(
     val record = playbackRecordPrefs.getPlaybackRecord(key) ?: return
     resumeJob = scope.launch {
       try {
-        val songs = withContext(Dispatchers.IO) {
-          songRepository.getSongs(listOf(model))
-        }
+        val songs = getItemSongs(model)
         val index = songs.indexOfFirst { it.songIdentity == record.songIdentity }
         if (index < 0) return@launch
         // 回调切换来源时会取消待恢复任务，先清空引用，避免取消当前协程。

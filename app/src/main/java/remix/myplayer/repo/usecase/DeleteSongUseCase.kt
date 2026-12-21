@@ -15,7 +15,6 @@ import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.repo.PlayListRepository
 import remix.myplayer.repo.PlayQueueRepository
-import remix.myplayer.repo.SongRepository
 import remix.myplayer.service.MusicServiceRemote
 import remix.myplayer.ui.activity.base.BaseActivity
 import remix.myplayer.ui.nav.MessageNotifier
@@ -27,7 +26,7 @@ import javax.inject.Singleton
 @Singleton
 class DeleteSongUseCase @Inject constructor(
   private val settingPrefs: SettingPrefs,
-  private val songRepository: SongRepository,
+  private val getItemSongs: GetItemSongsUseCase,
   private val playListRepo: PlayListRepository,
   private val playQueueRepo: PlayQueueRepository
 ) {
@@ -91,7 +90,7 @@ class DeleteSongUseCase @Inject constructor(
     // A protected favorite must not leak into the subsequent source-file deletion either.
     val targets = models.filterNot { it is PlayList && it.isFavorite() }
     val songs = if (deleteSource || (parent !is PlayList && !models.all { it is PlayList })) {
-      withContext(Dispatchers.IO) { songRepository.getSongs(targets) }
+      getItemSongs(targets, SongSortPolicy.ORIGINAL)
         .distinctBy { it.songIdentity }
     } else {
       emptyList()

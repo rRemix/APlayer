@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import remix.myplayer.R
 import remix.myplayer.data.model.audio.PlayList
-import remix.myplayer.repo.SongRepository
 import remix.myplayer.ui.nav.MessageNotifier
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -15,7 +14,7 @@ import javax.inject.Singleton
 @Singleton
 class ExportPlayListUseCase @Inject constructor(
   @param:ApplicationContext private val context: Context,
-  private val songRepository: SongRepository
+  private val getItemSongs: GetItemSongsUseCase
 ) {
 
   suspend operator fun invoke(playList: PlayList?, uri: Uri) =
@@ -28,7 +27,7 @@ class ExportPlayListUseCase @Inject constructor(
       val entry = "#EXTINF:"
       val sep = ","
 
-      val songs = songRepository.getSongs(listOf(playList))
+      val songs = getItemSongs(playList)
       try {
         context.contentResolver.openOutputStream(uri)?.bufferedWriter().use { bw ->
           if (bw == null) throw IllegalStateException("openOutputStream failed")

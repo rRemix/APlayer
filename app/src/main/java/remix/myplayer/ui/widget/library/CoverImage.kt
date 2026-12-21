@@ -18,25 +18,33 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import remix.myplayer.coil.coverUriResolver
 import remix.myplayer.data.model.audio.APlayerModel
+import remix.myplayer.data.prefs.CoverPrefs
 import remix.myplayer.ui.theme.LocalTheme
 
 @Composable
-fun rememberCoverRevision(model: APlayerModel): String {
+fun rememberCoverRevision(model: APlayerModel): CoverPrefs.Revision {
   val context = LocalContext.current
   val resolver = remember(context) { context.coverUriResolver() }
-  val key = resolver.cacheKey(model)
-  val revisions = remember(resolver, key) { resolver.observeMemoryRevision(model) }
-  val memoryVersion by revisions.collectAsStateWithLifecycle(initialValue = resolver.memoryRevision(model))
-  return memoryVersion
+  val key = CoverPrefs.keyOf(model)
+  val revisions = remember(resolver, key) { resolver.observeRevision(key) }
+  val revision by revisions.collectAsStateWithLifecycle(initialValue = resolver.revision(key))
+  return revision
+}
+
+@Composable
+fun rememberHasCustomCover(model: APlayerModel): Boolean {
+  val context = LocalContext.current
+  val revision = rememberCoverRevision(model)
+  return remember(context, model, revision) { context.coverUriResolver().hasCustomCover(model) }
 }
 
 @Composable
 fun rememberCoverRequest(model: APlayerModel, allowHardware: Boolean = true): ImageRequest {
   val context = LocalContext.current
   val resolver = remember(context) { context.coverUriResolver() }
-  val memoryVersion = rememberCoverRevision(model)
-  return remember(context, model, memoryVersion, allowHardware) {
-    resolver.request(model, memoryVersion).allowHardware(allowHardware).build()
+  val revision = rememberCoverRevision(model)
+  return remember(context, model, revision, allowHardware) {
+    resolver.request(model, revision).allowHardware(allowHardware).build()
   }
 }
 

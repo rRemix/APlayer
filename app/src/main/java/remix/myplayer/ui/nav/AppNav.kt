@@ -198,18 +198,12 @@ fun AppNav() {
           val nav = LocalNavController.current
           val libraryVM = libraryViewModel
 
-          val destinationUri = remember(id, type) {
-            val cacheDir = File(context.cacheDir, "thumbnail")
-            if (!cacheDir.isDirectory && !cacheDir.mkdirs()) {
-              Uri.EMPTY
-            } else {
-              val file = File(cacheDir, "$type-${id}.jpg")
-              Uri.fromFile(file)
-            }
+          val croppedFile = remember(context, id, type) {
+            File(context.cacheDir, "custom-cover-$type-$id.jpg")
           }
 
-          CropScreen(destinationUri = destinationUri, onCropSuccess = {
-            libraryVM.invalidateCover(type, id)
+          CropScreen(destinationUri = Uri.fromFile(croppedFile), onCropSuccess = {
+            libraryVM.saveCustomCover(type, id, croppedFile)
             nav.popBackStack()
           }, onCancel = {
             nav.popBackStack()

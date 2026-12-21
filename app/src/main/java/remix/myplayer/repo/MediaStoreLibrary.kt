@@ -63,7 +63,7 @@ class MediaStoreLibrary @Inject constructor(
         val affected = playListDao.selectAllOnce().map { it.toModel() }
           .filter { list -> list.songIdentities.any { it in missing } }
         playListDao.removeSongsFromAll(missing)
-        affected.forEach { coverPrefs.invalidate("playlist:${it.id}") }
+        coverPrefs.invalidate(affected.map { CoverPrefs.playlistKey(it.id) })
       }
       val missingQueue = playQueueDao.get().filter {
         it.sourceId == SourceId.MEDIASTORE.value && it.sourceKey !in existing

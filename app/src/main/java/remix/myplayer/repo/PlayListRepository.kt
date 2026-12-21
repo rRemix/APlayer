@@ -18,6 +18,7 @@ import remix.myplayer.data.db.room.entity.PlayList as PlayListEntity
 interface PlayListRepository {
   fun allPlayLists(): Flow<List<PlayList>>
   fun observePlayList(id: Long): Flow<PlayList?>
+  suspend fun getPlayList(id: Long): PlayList?
   suspend fun addSongsToPlayList(keys: List<SongIdentity>, playListName: String): Int
   suspend fun insertPlayList(name: String): Long
   /** Rename only: a stale UI snapshot must not overwrite concurrently added tracks. */
@@ -46,6 +47,9 @@ class PlayListRepoImpl @Inject constructor(
   override fun observePlayList(id: Long): Flow<PlayList?> =
     playListDao.observeById(id).map { it?.toModel() }
 
+  override suspend fun getPlayList(id: Long): PlayList? =
+    playListDao.selectById(id)?.toModel()
+
   override suspend fun addSongsToPlayList(keys: List<SongIdentity>, playListName: String): Int {
     val list = requireNotNull(playListDao.selectByName(playListName)) { "No Playlist Found" }
     return playListDao.addSongs(list.id, keys).also { if (it > 0) invalidate(list.id) }
@@ -68,15 +72,15 @@ class PlayListRepoImpl @Inject constructor(
     if (playListDao.selectById(1L) == null) return false
     return playListDao.toggle(1L, key).also { invalidate(1L) }
   }
-  override suspend fun getFavorite(): PlayList? = playListDao.selectById(1L)?.toModel()
+  override suspend fun getFavorite(): PlayList? = getPlayList(1L)
   override suspend fun removeSongsFromAll(keys: List<SongIdentity>): Int {
     val identities = keys.toSet()
     val affected = playListDao.selectAll().first().map { it.toModel() }
       .filter { list -> list.songIdentities.any { it in identities } }
     return playListDao.removeSongsFromAll(identities).also { count ->
-      if (count > 0) affected.forEach { invalidate(it.id) }
+      if (count > 0) coverPrefs.invalidate(affected.map { CoverPrefs.playlistKey(it.id) })
     }
   }
   override suspend fun checkPlayListExist(name: String): Boolean = playListDao.exists(name)
-  private fun invalidate(id: Long) = coverPrefs.invalidate("playlist:$id")
+  private fun invalidate(id: Long) = coverPrefs.invalidate(CoverPrefs.playlistKey(id))
 }

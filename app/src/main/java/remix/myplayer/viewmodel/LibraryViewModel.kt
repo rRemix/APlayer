@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import remix.myplayer.helper.ItemsSorter
-import remix.myplayer.util.Constants
 import remix.myplayer.R
 import remix.myplayer.data.model.audio.PlayList
 import remix.myplayer.data.model.audio.APlayerModel
@@ -27,6 +30,7 @@ import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.coil.CoverUriResolver
 import remix.myplayer.repo.AlbumRepository
+import remix.myplayer.repo.CustomCoverStore
 import remix.myplayer.repo.ArtistRepository
 import remix.myplayer.repo.FolderRepository
 import remix.myplayer.repo.GenreRepository
@@ -38,12 +42,14 @@ import remix.myplayer.repo.MediaStoreLibrary
 import remix.myplayer.data.prefs.PrefKeys
 import remix.myplayer.data.prefs.observe
 import remix.myplayer.repo.usecase.ExportPlayListUseCase
+import remix.myplayer.repo.usecase.GetItemSongsUseCase
 import remix.myplayer.repo.usecase.PlayFromUriUseCase
 import remix.myplayer.service.MusicEventCallback
 import remix.myplayer.service.MusicService
 import remix.myplayer.ui.dialog.DialogState
 import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.util.PermissionUtil
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -51,6 +57,7 @@ class LibraryViewModel @Inject constructor(
   private val savedStateHandle: SavedStateHandle,
   @param:ApplicationContext private val context: Context,
   private val songRepo: SongRepository,
+  private val getItemSongs: GetItemSongsUseCase,
   private val mediaStoreLibrary: MediaStoreLibrary,
   private val albumRepo: AlbumRepository,
   private val artistRepo: ArtistRepository,
@@ -61,7 +68,8 @@ class LibraryViewModel @Inject constructor(
   private val historyRepo: HistoryRepository,
   val settingPrefs: SettingPrefs,
   private val exportPlayListUseCase: ExportPlayListUseCase,
-  private val playFromUriUseCase: PlayFromUriUseCase
+  private val playFromUriUseCase: PlayFromUriUseCase,
+  private val customCovers: CustomCoverStore
 ) : ViewModel(), MusicEventCallback {
 
   private var hasPermission = false
@@ -73,10 +81,13 @@ class LibraryViewModel @Inject constructor(
   val folders = folderRepo.observeFolders().stateIn(viewModelScope, sharing, emptyList())
   val playLists = playListRepo.allPlayLists().stateIn(viewModelScope, sharing, emptyList())
 
-  val historySongs = combine(historyRepo.allHistories(), songRepo.observeSongs()) { histories, _ ->
-    val resolved = songRepo.resolveSongs(histories.map { it.identity() }).associateBy { it.songIdentity }
-    histories.mapNotNull { history -> resolved[history.identity()]?.let { it to history.play_count } }
-  }.stateIn(viewModelScope, sharing, emptyList())
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val historySongs = historyRepo.allHistories().flatMapLatest { histories ->
+    songRepo.observeSongsByIdentity(histories.map { it.identity() }).map { songs ->
+      val resolved = songs.associateBy { it.songIdentity }
+      histories.mapNotNull { history -> resolved[history.identity()]?.let { it to history.play_count } }
+    }
+  }.flowOn(Dispatchers.Default).stateIn(viewModelScope, sharing, emptyList())
 
   private val _createPlaylistState = MutableStateFlow(CreatePlaylistState())
   val createPlaylistState = _createPlaylistState.asStateFlow()
@@ -129,15 +140,17 @@ class LibraryViewModel @Inject constructor(
     }
   }
 
-  suspend fun loadSongs(items: List<APlayerModel>) = songRepo.getSongs(items)
+  suspend fun loadSongs(items: List<APlayerModel>) = getItemSongs(items)
 
-  suspend fun loadSongs(query: SongQuery) = songRepo.getSongs(query)
+  suspend fun loadSongs(query: SongQuery) = songRepo.localSongs(query)
 
-  fun observeSongs(query: SongQuery = SongQuery()): Flow<List<Song>> = songRepo
-    .observeSongs(query.copy(sortOrder = null))
-    .combine(settingPrefs.observe(PrefKeys.Setting.SONG_SORT_ORDER) { songSortOrder }) { items, order ->
-      ItemsSorter.sortedSongs(items, order)
-    }.flowOn(Dispatchers.Default)
+  fun observeSongs(query: SongQuery = SongQuery()): Flow<List<Song>> {
+    if (query.sortOrder != null) return songRepo.observeLocalSongs(query)
+    return songRepo.observeLocalSongs(query)
+      .combine(settingPrefs.observe(PrefKeys.Setting.SONG_SORT_ORDER) { songSortOrder }) { items, order ->
+        ItemsSorter.sortedSongs(items, order)
+      }.flowOn(Dispatchers.Default)
+  }
 
   fun updateSongOrder(id: Long, keys: List<SongIdentity>) {
     viewModelScope.launch {
@@ -177,15 +190,8 @@ class LibraryViewModel @Inject constructor(
 
   fun refreshCovers() = coverUriResolver.refreshMemory()
 
-  fun invalidateCover(type: Int, id: Long) {
-    val key = when (type) {
-      Constants.ALBUM -> "album:$id"
-      Constants.ARTIST -> "artist:$id"
-      Constants.PLAYLIST -> "playlist:$id"
-      else -> return
-    }
-    coverUriResolver.invalidate(key)
-  }
+  suspend fun saveCustomCover(type: Int, id: Long, source: File) =
+    withContext(Dispatchers.IO) { customCovers.save(type, id, source) }
 
   fun fetchMedia() {
     viewModelScope.launch { mediaStoreLibrary.refresh() }

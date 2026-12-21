@@ -50,10 +50,10 @@ class PlayFromUriUseCase @Inject constructor(
 
           songId?.toLongOrNull()?.let { id ->
             val keys = listOf(SongIdentity.local(id))
-            songs = songRepo.resolveSongs(keys)
+            songs = songRepo.songsByIdentity(keys)
             if (songs.isEmpty()) {
               mediaStoreLibrary.refresh()
-              songs = songRepo.resolveSongs(keys)
+              songs = songRepo.songsByIdentity(keys)
             }
           }
         }
@@ -62,7 +62,7 @@ class PlayFromUriUseCase @Inject constructor(
           // 通过displayName查找
           val displayName = uri.lastPathSegment
           if (!displayName.isNullOrEmpty()) {
-            songs = songRepo.getSongs(SongQuery(displayName = displayName))
+            songs = songRepo.localSongs(SongQuery(displayName = displayName))
           }
         }
       }
@@ -86,7 +86,7 @@ class PlayFromUriUseCase @Inject constructor(
       }
       if (songFile != null) {
         Timber.v("playFromUri, songFile: $songFile")
-        songs = songRepo.getSongs(SongQuery(path = songFile.absolutePath))
+        songs = songRepo.localSongs(SongQuery(path = songFile.absolutePath))
         if (songs.isEmpty()) {
           // 有可能是刚添加的歌曲，扫描一次再查询
           withTimeout(2_000) {
@@ -97,7 +97,7 @@ class PlayFromUriUseCase @Inject constructor(
           }
 
           mediaStoreLibrary.refresh()
-          songs = songRepo.getSongs(SongQuery(path = songFile.absolutePath))
+          songs = songRepo.localSongs(SongQuery(path = songFile.absolutePath))
         }
       }
     }

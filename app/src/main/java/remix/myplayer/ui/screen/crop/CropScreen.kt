@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,15 +31,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import remix.myplayer.R
+import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.ui.widget.common.CommonAppBar
 import remix.myplayer.util.ext.clickableWithoutRipple
+import timber.log.Timber
+import java.io.IOException
 
 
 @Composable
 fun CropScreen(
   destinationUri: Uri,
-  onCropSuccess: () -> Unit,
+  onCropSuccess: suspend () -> Unit,
   onCancel: () -> Unit
 ) {
   val context = LocalContext.current
@@ -47,6 +51,7 @@ fun CropScreen(
     mutableStateOf(Uri.EMPTY)
   }
   val scope = rememberCoroutineScope()
+  var saving by remember { mutableStateOf(false) }
 
   val state = rememberImageCropperState(uri = pickUri.toString())
 
@@ -60,13 +65,20 @@ fun CropScreen(
         modifier = Modifier
           .size(48.dp)
           .background(color = LocalTheme.current.secondary, shape = CircleShape)
-          .clickableWithoutRipple {
+          .clickableWithoutRipple(enabled = !saving) {
+            saving = true
             scope.launch {
-              val success = state.crop(context, saveUri = destinationUri)
-              if (success == true) {
-                onCropSuccess()
-              } else {
-                onCancel()
+              try {
+                if (state.crop(context, saveUri = destinationUri) == true) {
+                  onCropSuccess()
+                } else {
+                  MessageNotifier.show(R.string.save_error)
+                }
+              } catch (e: IOException) {
+                Timber.w(e)
+                MessageNotifier.show(R.string.save_error)
+              } finally {
+                saving = false
               }
             }
           },

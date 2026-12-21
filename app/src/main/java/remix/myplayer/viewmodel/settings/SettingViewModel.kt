@@ -26,6 +26,7 @@ import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.misc.Library
 import remix.myplayer.data.model.misc.Library.Companion.TAG_SONG
 import remix.myplayer.data.model.misc.LyricOrder
+import remix.myplayer.data.prefs.CoverPrefs
 import remix.myplayer.data.prefs.LyricPrefs
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.helper.ShakeDetector
@@ -351,7 +352,7 @@ class SettingViewModel @Inject constructor(
   fun setSortOrder(category: SortCategory, order: String, playlistId: Long? = null): Boolean {
     if (category.saveOrder(order, settingPrefs, playlistId)) {
       if (category == SortCategory.PLAYLIST_DETAIL && playlistId != null) {
-        context.coverUriResolver().invalidate("playlist:$playlistId")
+        context.coverUriResolver().invalidate(CoverPrefs.playlistKey(playlistId))
         return true
       }
       _settingsState.update {

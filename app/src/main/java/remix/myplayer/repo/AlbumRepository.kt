@@ -18,7 +18,7 @@ class AlbumRepoImpl @Inject constructor(
   private val songs: SongRepository,
   private val settings: SettingPrefs
 ) : AlbumRepository {
-  override fun observeAlbums(): Flow<List<Album>> = songs.observeSongs().map { songs ->
+  override fun observeAlbums(): Flow<List<Album>> = songs.observeLocalSongs().map { songs ->
     songs.groupBy { it.albumId }.map { (id, tracks) ->
       val song = tracks.first()
       Album(id, song.album, song.artistId, song.artist, tracks.size)

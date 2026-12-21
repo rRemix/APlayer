@@ -93,7 +93,7 @@ class WebDavRepoImpl internal constructor(
       database.playQueueDao().remove(keys.toList())
       playlists.map { it.id } to if (deleteSource) dao.delete(webDav) else 0
     }
-    covers.invalidate(affected.map { "playlist:$it" })
+    covers.invalidate(affected.map { CoverPrefs.playlistKey(it) })
     // Match the live queue too: it may contain entries whose latest save is still pending.
     removePlayingSongs(matches)
     return count

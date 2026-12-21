@@ -9,6 +9,8 @@ import remix.myplayer.data.model.misc.Library
 import remix.myplayer.data.prefs.LyricPrefs
 import remix.myplayer.data.prefs.PrefKeys
 import remix.myplayer.data.prefs.SettingPrefs
+import remix.myplayer.repo.CustomCoverStore
+import remix.myplayer.util.ext.tryLaunch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,10 +18,13 @@ import javax.inject.Singleton
 class AppMigration @Inject constructor(
   private val settingPrefs: SettingPrefs,
   private val lyricPrefs: LyricPrefs,
-  private val database: AppDatabase
+  private val database: AppDatabase,
+  private val customCovers: CustomCoverStore
 ) {
 
   fun check() {
+    CoroutineScope(Dispatchers.IO).tryLaunch { customCovers.migrateLegacy() }
+
     if (!settingPrefs.checkMigration16600) {
       settingPrefs.checkMigration16600 = true
       CoroutineScope(Dispatchers.Main).launch {

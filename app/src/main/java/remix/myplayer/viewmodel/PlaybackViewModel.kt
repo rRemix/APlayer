@@ -59,7 +59,7 @@ class PlaybackViewModel @Inject constructor(
 
   init {
     viewModelScope.launch {
-      playQueueRepository.getAllSongs().collect {
+      playQueueRepository.observeQueueSongs().collect {
         _playQueueSongs.value = it
       }
     }

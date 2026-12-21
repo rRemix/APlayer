@@ -43,7 +43,6 @@ class AppWidgetSmall : BaseAppwidget() {
   override fun updateWidget(
     context: Context,
     appWidgetIds: IntArray?,
-    reloadCover: Boolean,
     primaryColor: Int
   ) {
     val song = playbackState.song
@@ -58,7 +57,8 @@ class AppWidgetSmall : BaseAppwidget() {
     skin = AppWidgetSkin.WHITE_1F
     updateRemoteViews(context, remoteViews, song, primaryColor)
     //设置封面
-    updateCover(context, remoteViews, appWidgetIds, reloadCover)
+    updateCover(context, remoteViews)
+    pushUpdate(context, appWidgetIds, remoteViews)
   }
 
   override fun partiallyUpdateWidget(context: Context, primaryColor: Int) {

@@ -23,11 +23,11 @@ class PlayQueueStore @Inject constructor(
   data class RestoredQueue(val songs: List<Song>, val position: Int, val hasSavedQueue: Boolean)
 
   suspend fun restore(): RestoredQueue {
-    var queue = playQueueRepository.getAllSongs().first()
+    var queue = playQueueRepository.observeQueueSongs().first()
     val hasSavedQueue = playQueueRepository.getIdentities().isNotEmpty()
     if (queue.isEmpty() && !hasSavedQueue) {
       // 默认全部歌曲为播放列表
-      queue = songRepository.getSongs(SongQuery(sortOrder = settingPrefs.songSortOrder))
+      queue = songRepository.localSongs(SongQuery(sortOrder = settingPrefs.songSortOrder))
       save(queue)
     }
 

@@ -1,29 +1,25 @@
 package remix.myplayer.service
 
-import android.util.Log
-
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
-import coil3.imageLoader
-import coil3.request.Disposable
-import coil3.request.allowHardware
-import coil3.request.error
-import coil3.toBitmap
-import remix.myplayer.coil.CoverUriResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import remix.myplayer.R
+import remix.myplayer.coil.CoverLoader
+import remix.myplayer.coil.CoverUriResolver
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.audio.Song.Companion.EMPTY_SONG
 import remix.myplayer.data.prefs.SettingPrefs.Companion.LOCKSCREEN_CLOSE
 import remix.myplayer.service.playback.Playback
 import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.ui.theme.ThemeController
+import remix.myplayer.util.ext.checkMainThread
 import remix.myplayer.util.ext.tryLaunch
 import timber.log.Timber
 import javax.inject.Inject
@@ -33,13 +29,18 @@ class MediaSessionUpdater @Inject constructor(
   private val coverResolver: CoverUriResolver
 ) {
 
-  private var coverRequest: Disposable? = null
-  private var coverRequestId = 0L
+  private var coverLoader: CoverLoader? = null
+  private var defaultCover: Pair<Int, Bitmap?>? = null
+  private var copiedBitmapSource: Bitmap? = null
+  private var copiedBitmap: Bitmap? = null
 
   fun clear(mediaSession: MediaSessionCompat) {
-    coverRequestId++
-    coverRequest?.dispose()
-    coverRequest = null
+    checkMainThread()
+    coverLoader?.clear()
+    coverLoader = null
+    defaultCover = null
+    copiedBitmapSource = null
+    copiedBitmap = null
     mediaSession.setMetadata(MediaMetadataCompat.Builder().build())
     mediaSession.setPlaybackState(
       PlaybackStateCompat.Builder().setState(PlaybackStateCompat.STATE_NONE, 0, 1f).build()
@@ -82,58 +83,49 @@ class MediaSessionUpdater @Inject constructor(
     lockScreen: Int,
     desktopLyricLocked: Boolean
   ) {
-    val requestId = ++coverRequestId
-    coverRequest?.dispose()
-    coverRequest = null
+    checkMainThread()
     val currentSong = playback.currentSong ?: EMPTY_SONG
     if (currentSong == EMPTY_SONG) {
+      clear(mediaSession)
       return
     }
-
-    val builder = MediaMetadataCompat.Builder()
-      .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, currentSong.getKey())
-      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, currentSong.album)
-      .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, currentSong.artist)
-      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST, currentSong.artist)
-      .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, currentSong.duration)
-      .putLong(MediaMetadataCompat.METADATA_KEY_TRACK_NUMBER, (playback.currentIndex + 1).toLong())
-      .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentSong.title)
-      .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, currentSong.title)
-      .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, currentSong.artist)
-      .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, playback.itemCount.toLong())
-
-    mediaSession.setMetadata(builder.build())
-    updatePlaybackState(context, mediaSession, playback, desktopLyricLocked)
 
     val shouldLoadAlbumArt =
       lockScreen != LOCKSCREEN_CLOSE || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    if (!shouldLoadAlbumArt) {
-      return
+    val loader = if (shouldLoadAlbumArt) {
+      coverLoader ?: CoverLoader(context, coverResolver, 512).also { coverLoader = it }
+    } else {
+      coverLoader?.clear()
+      null
     }
 
-    val placeholder =
-      if (themeController.appTheme.isLight) R.drawable.album_empty_bg_day else R.drawable.album_empty_bg_night
-    val memoryVersion = coverResolver.memoryRevision(currentSong)
-    fun setMediaSessionData(bitmap: Bitmap?) {
-      val playing = playback.currentSong ?: return
-      if (requestId != coverRequestId ||
-        coverResolver.cacheKey(playing) != coverResolver.cacheKey(currentSong) ||
-        memoryVersion != coverResolver.memoryRevision(currentSong)) return
-      builder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, copy(bitmap))
+    fun publishMetadata() {
+      val song = playback.currentSong ?: return
+      val bitmap = loader?.bitmap ?: if (loader != null && !loader.isLoading) {
+        val placeholder =
+          if (themeController.appTheme.isLight) R.drawable.album_empty_bg_day else R.drawable.album_empty_bg_night
+        if (defaultCover?.first != placeholder) {
+          defaultCover = placeholder to BitmapFactory.decodeResource(context.resources, placeholder)
+        }
+        defaultCover?.second
+      } else null
+      val builder = MediaMetadataCompat.Builder()
+        .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, song.getKey())
+        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, song.album)
+        .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, song.artist)
+        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST, song.artist)
+        .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, song.duration)
+        .putLong(MediaMetadataCompat.METADATA_KEY_TRACK_NUMBER, (playback.currentIndex + 1).toLong())
+        .putString(MediaMetadataCompat.METADATA_KEY_TITLE, song.title)
+        .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, song.title)
+        .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, song.artist)
+        .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, playback.itemCount.toLong())
+        .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, copy(bitmap))
       mediaSession.setMetadata(builder.build())
-      updatePlaybackState(context, mediaSession, playback, desktopLyricLocked)
     }
-    coverRequest = context.imageLoader.enqueue(
-      coverResolver.request(currentSong, memoryVersion)
-        .size(512)
-        .allowHardware(false)
-        .error(placeholder)
-        .target(
-          onSuccess = { setMediaSessionData(it.toBitmap()) },
-          onError = { setMediaSessionData(it?.toBitmap()) }
-        )
-        .build()
-    )
+    loader?.load(song = { playback.currentSong ?: EMPTY_SONG }, onChanged = ::publishMetadata)
+    publishMetadata()
+    updatePlaybackState(context, mediaSession, playback, desktopLyricLocked)
   }
 
   fun updatePlaybackState(
@@ -166,13 +158,16 @@ class MediaSessionUpdater @Inject constructor(
     if (bitmap == null || bitmap.isRecycled) {
       return null
     }
+    if (bitmap === copiedBitmapSource) return copiedBitmap
     val config: Bitmap.Config = bitmap.config ?: return null
-    return try {
+    copiedBitmapSource = bitmap
+    copiedBitmap = try {
       bitmap.copy(config, false)
     } catch (e: OutOfMemoryError) {
-      Log.e("APlayer", "Error", e)
+      Timber.tag("APlayer").e(e, "Error")
       null
     }
+    return copiedBitmap
   }
 
   private companion object {

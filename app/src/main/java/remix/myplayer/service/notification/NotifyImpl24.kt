@@ -1,18 +1,14 @@
 package remix.myplayer.service.notification
 
 import android.annotation.TargetApi
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MAX
 import remix.myplayer.R
-import remix.myplayer.data.model.audio.Song
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
-import remix.myplayer.service.MusicService.Companion.EXTRA_COMMAND
-import remix.myplayer.util.DensityUtil
 
 /**
  * Created by Remix on 2017/11/22.
@@ -23,23 +19,11 @@ NotifyImpl24(context: MusicService) : Notify(context) {
 
   private val defaultBitmap =
     BitmapFactory.decodeResource(service.resources, R.drawable.album_empty_bg_night)
-  private val size = DensityUtil.dip2px(service, 128f)
 
-  override fun updateAndNotify() {
+  override fun updateWithCover(bitmap: Bitmap?) {
     val song = playbackState.song
-
-    loadCover(size) { bitmap -> updateWithBitmap(bitmap ?: defaultBitmap, song) }
-  }
-
-  private fun updateWithBitmap(bitmap: Bitmap?, song: Song) {
-    if (song.songIdentity != playbackState.song.songIdentity) {
-      return
-    }
     val playPauseIcon =
       if (playbackState.isPlaying) R.drawable.ic_pause_black_24dp else R.drawable.ic_play_arrow_black_24dp
-
-    val deleteIntent = Intent(MusicService.ACTION_CMD)
-    deleteIntent.putExtra(EXTRA_COMMAND, Command.CLOSE_NOTIFY)
 
     val desktopLyricLock = lyricManager.isDesktopLyricLocked
 
@@ -71,7 +55,7 @@ NotifyImpl24(context: MusicService) : Notify(context) {
       .setDeleteIntent(buildPendingIntent(service, Command.CLOSE_NOTIFY))
       .setContentIntent(contentIntent)
       .setContentTitle(song.title)
-      .setLargeIcon(bitmap)
+      .setLargeIcon(bitmap ?: defaultBitmap)
       .setShowWhen(false)
       .setOngoing(playbackState.isPlaying)
       .setPriority(PRIORITY_MAX)

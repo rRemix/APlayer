@@ -17,7 +17,7 @@ import remix.myplayer.data.model.audio.Artist
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.helper.ItemsSorter
 import remix.myplayer.helper.SortOrder
-import remix.myplayer.repo.SongRepository
+import remix.myplayer.repo.usecase.ObserveItemSongsUseCase
 import timber.log.Timber
 
 data class DetailState(
@@ -32,7 +32,7 @@ data class DetailState(
 
 @HiltViewModel
 class DetailViewModel @Inject constructor(
-  private val songRepository: SongRepository,
+  private val observeItemSongs: ObserveItemSongsUseCase,
 ) : ViewModel() {
   private val _state = MutableStateFlow(DetailState())
   val state = _state.asStateFlow()
@@ -44,7 +44,7 @@ class DetailViewModel @Inject constructor(
       // Keep the existing content while refreshing so returning from an album preserves scrolling.
       _state.value = _state.value.copy(loading = true, failed = false)
       try {
-        songRepository.observeSongs(model).collect { songs ->
+        observeItemSongs(model).collect { songs ->
           _state.value = withContext(Dispatchers.Default) { detailState(model, songs) }
         }
       } catch (e: CancellationException) {

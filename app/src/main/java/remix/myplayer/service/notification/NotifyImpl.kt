@@ -2,6 +2,7 @@ package remix.myplayer.service.notification
 
 import android.app.Notification
 import android.content.Context
+import android.graphics.Bitmap
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -9,7 +10,6 @@ import remix.myplayer.R
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
 import remix.myplayer.util.ColorUtil
-import remix.myplayer.util.DensityUtil
 
 
 /**
@@ -18,7 +18,7 @@ import remix.myplayer.util.DensityUtil
 
 class NotifyImpl(context: MusicService) : Notify(context) {
 
-  override fun updateAndNotify() {
+  override fun updateWithCover(bitmap: Bitmap?) {
     val remoteView = RemoteViews(service.packageName, R.layout.notification)
     val remoteBigView = RemoteViews(service.packageName, R.layout.notification_big)
 
@@ -26,7 +26,6 @@ class NotifyImpl(context: MusicService) : Notify(context) {
     val song = playbackState.song
 
     buildAction(service, remoteView, remoteBigView)
-    val notification = buildNotification(service, remoteView, remoteBigView)
 
     //设置歌手，歌曲名
     remoteBigView.setTextViewText(R.id.notify_song, song.title)
@@ -78,19 +77,14 @@ class NotifyImpl(context: MusicService) : Notify(context) {
     }
 
     //设置封面
-    val size = DensityUtil.dip2px(service, 128f)
-    startForegroundOrNotify(notification)
-
-    loadCover(size) { bitmap ->
-      if (bitmap != null && !bitmap.isRecycled) {
-        remoteBigView.setImageViewBitmap(R.id.notify_image, bitmap)
-        remoteView.setImageViewBitmap(R.id.notify_image, bitmap)
-      } else {
-        remoteBigView.setImageViewResource(R.id.notify_image, R.drawable.album_empty_bg_day)
-        remoteView.setImageViewResource(R.id.notify_image, R.drawable.album_empty_bg_day)
-      }
-      startForegroundOrNotify(notification)
+    if (bitmap != null && !bitmap.isRecycled) {
+      remoteBigView.setImageViewBitmap(R.id.notify_image, bitmap)
+      remoteView.setImageViewBitmap(R.id.notify_image, bitmap)
+    } else {
+      remoteBigView.setImageViewResource(R.id.notify_image, R.drawable.album_empty_bg_day)
+      remoteView.setImageViewResource(R.id.notify_image, R.drawable.album_empty_bg_day)
     }
+    startForegroundOrNotify(buildNotification(service, remoteView, remoteBigView))
   }
 
   private fun buildNotification(

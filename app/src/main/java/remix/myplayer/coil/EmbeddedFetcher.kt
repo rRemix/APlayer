@@ -1,11 +1,8 @@
 package remix.myplayer.coil
 
 import android.media.MediaMetadataRetriever
-import android.net.Uri as AndroidUri
 import android.os.Build
-import androidx.core.net.toUri
 import coil3.ImageLoader
-import coil3.Uri
 import coil3.decode.DataSource
 import coil3.decode.ImageSource
 import coil3.fetch.Fetcher
@@ -20,22 +17,26 @@ import okio.Buffer
 import remix.myplayer.data.adapter.readSongMetadata
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.audio.SongMetadata
-import remix.myplayer.data.model.audio.SourceId
+import remix.myplayer.repo.MusicSourceRepository
 import remix.myplayer.repo.SongMetadataRepository
 import remix.myplayer.service.playback.SmbMediaDataSource
 import java.io.File
 import java.io.IOException
 import timber.log.Timber
 
+/** Pass the song directly; source configuration is resolved when the media file is opened. */
+data class EmbeddedCover(val song: Song)
+
 class EmbeddedFetcher(
-  private val uri: Uri,
+  private val song: Song,
   private val options: Options,
   private val imageLoader: ImageLoader,
-  private val metadataRepository: SongMetadataRepository
+  private val metadataRepository: SongMetadataRepository,
+  private val musicSources: MusicSourceRepository
 ) : Fetcher {
   override suspend fun fetch(): SourceFetchResult {
     currentCoroutineContext().ensureActive()
-    val bytes = withContext(Dispatchers.IO) { readBytes(uri.toString().toUri()) }
+    val bytes = withContext(Dispatchers.IO) { readBytes() }
     currentCoroutineContext().ensureActive()
     return SourceFetchResult(
       // Coil does not automatically persist bytes returned by this local fetcher.
@@ -45,32 +46,25 @@ class EmbeddedFetcher(
     )
   }
 
-  /** [source] is either a local file path or a remote request carrying locator and credentials. */
-  private suspend fun readBytes(source: AndroidUri): ByteArray {
-    val locator = source.getQueryParameter(CoverUriResolver.PARAM_LOCATOR)
-    val song = if (locator == null) null else remoteSong(source)
+  private suspend fun readBytes(): ByteArray {
+    val source = if (song.isRemote()) musicSources.resolve(song) else null
     var tags: SongMetadata? = null
     val retriever = MediaMetadataRetriever()
     var smb: SmbMediaDataSource? = null
     val embedded = try {
-      if (locator != null) {
-        if (locator.startsWith("smb:") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-          val dataSource = SmbMediaDataSource(locator)
+      if (source != null) {
+        if (source.locator.startsWith("smb:") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          val dataSource = SmbMediaDataSource(source.locator)
           smb = dataSource
           retriever.setDataSource(dataSource)
         } else {
-          val authorization = source.getQueryParameter(CoverUriResolver.PARAM_AUTHORIZATION)
-          retriever.setDataSource(
-            locator,
-            authorization?.takeIf { it.isNotEmpty() }
-              ?.let { mapOf(AUTHORIZATION to it) }.orEmpty()
-          )
+          retriever.setDataSource(source.locator, source.headers)
         }
       } else {
-        retriever.setDataSource(source.path ?: throw IOException("Missing embedded artwork path"))
+        retriever.setDataSource(song.data)
       }
       // Extract tags while this same retriever is open; failure must not break artwork.
-      if (song != null) {
+      if (song.isRemote()) {
         tags = runCatching { retriever.readSongMetadata(song) }
           .onFailure { Timber.v(it) }.getOrNull()
       }
@@ -84,7 +78,7 @@ class EmbeddedFetcher(
       runCatching { retriever.release() }
       runCatching { smb?.close() }
     }
-    if (song != null && tags != null) {
+    if (tags != null) {
       try {
         metadataRepository.cacheIfAbsent(song, tags)
       } catch (e: CancellationException) {
@@ -94,23 +88,9 @@ class EmbeddedFetcher(
       }
     }
     return embedded ?: when {
-      locator != null -> throw IOException("No embedded artwork on remote file")
-      else -> findDirectoryCover(requireNotNull(source.path)).readBytes()
+      song.isRemote() -> throw IOException("No embedded artwork on remote file")
+      else -> findDirectoryCover(song.data).readBytes()
     }
-  }
-
-  private fun remoteSong(uri: AndroidUri): Song? {
-    val sourceId = uri.getQueryParameter(CoverUriResolver.PARAM_SOURCE_ID)
-      ?.let(::SourceId)?.takeIf { it.isRemote } ?: return null
-    val sourceKey = uri.getQueryParameter(CoverUriResolver.PARAM_SOURCE_KEY)
-      ?.takeIf { it.isNotEmpty() } ?: return null
-    val name = sourceKey.substringAfterLast('/')
-    return Song(
-      sourceId = sourceId, sourceKey = sourceKey, data = "", displayName = name,
-      title = name.substringBeforeLast('.', name),
-      size = uri.getQueryParameter(CoverUriResolver.PARAM_SIZE)?.toLongOrNull() ?: 0,
-      dateModified = uri.getQueryParameter(CoverUriResolver.PARAM_MODIFIED)?.toLongOrNull() ?: 0
-    )
   }
 
   private fun findDirectoryCover(path: String): File {
@@ -144,15 +124,15 @@ class EmbeddedFetcher(
     }
   }
 
-  class Factory(private val metadataRepository: SongMetadataRepository) : Fetcher.Factory<Uri> {
-    override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? =
-      if (data.scheme == CoverUriResolver.SCHEME_EMBEDDED) EmbeddedFetcher(data, options, imageLoader, metadataRepository)
-      else null
+  class Factory(
+    private val metadataRepository: SongMetadataRepository,
+    private val musicSources: MusicSourceRepository
+  ) : Fetcher.Factory<EmbeddedCover> {
+    override fun create(data: EmbeddedCover, options: Options, imageLoader: ImageLoader): Fetcher =
+      EmbeddedFetcher(data.song, options, imageLoader, metadataRepository, musicSources)
   }
 
   companion object {
-    private const val AUTHORIZATION = "Authorization"
-
     private val FALLBACKS = listOf(
       "cover.jpg", "album.jpg", "folder.jpg", "cover.png", "album.png", "folder.png"
     )

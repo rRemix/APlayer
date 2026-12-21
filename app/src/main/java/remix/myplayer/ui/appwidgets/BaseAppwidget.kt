@@ -7,16 +7,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.os.Build
 import android.widget.RemoteViews
-import coil3.imageLoader
-import coil3.request.Disposable
-import coil3.request.allowHardware
 import coil3.size.Scale
-import coil3.toBitmap
-import remix.myplayer.coil.coverUriResolver
 import remix.myplayer.App
 import remix.myplayer.R
+import remix.myplayer.coil.CoverLoader
+import remix.myplayer.coil.coverUriResolver
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
@@ -38,8 +36,7 @@ import timber.log.Timber
 abstract class BaseAppwidget
   : AppWidgetProvider() {
 
-  private var coverRequest: Disposable? = null
-  private var coverRequestId = 0L
+  private var coverLoader: CoverLoader? = null
 
   protected lateinit var skin: AppWidgetSkin
 
@@ -81,44 +78,41 @@ abstract class BaseAppwidget
 
   protected fun updateCover(
     context: Context,
-    remoteViews: RemoteViews,
-    appWidgetIds: IntArray?,
-    reloadCover: Boolean
+    remoteViews: RemoteViews
   ) {
-    val song = playbackState.song
+    val appContext = context.applicationContext
     val size =
-      if (this.javaClass.simpleName == AppWidgetBig::class.java.simpleName) IMAGE_SIZE_BIG else IMAGE_SIZE_MEDIUM
-
-    val resolver = context.coverUriResolver()
-    val memoryVersion = resolver.memoryRevision(song)
-    val requestId = ++coverRequestId
-    coverRequest?.dispose()
-    fun isCurrent(): Boolean = requestId == coverRequestId &&
-      resolver.cacheKey(song) == resolver.cacheKey(playbackState.song) &&
-      memoryVersion == resolver.memoryRevision(song)
-    fun showDefault() {
-      if (!isCurrent()) return
-      remoteViews.setImageViewResource(R.id.appwidget_image, defaultDrawableRes)
-      // All instances of this provider share the same cover and cancellable request.
-      pushUpdate(context, null, remoteViews)
+      if (this is AppWidgetBig) IMAGE_SIZE_BIG else IMAGE_SIZE_MEDIUM
+    val loader = coverLoader ?: CoverLoader(
+      appContext, appContext.coverUriResolver(), size, Scale.FILL
+    ).also { coverLoader = it }
+    val layoutId = remoteViews.layoutId
+    val bitmap = loader.load(song = { playbackState.song }) {
+      if (!hasInstances(appContext)) {
+        releaseCover()
+      } else {
+        // Only replace the image; playback controls and progress may have changed meanwhile.
+        val coverViews = RemoteViews(appContext.packageName, layoutId)
+        setCover(coverViews, loader.bitmap)
+        val appIds = AppWidgetManager.getInstance(appContext)
+          .getAppWidgetIds(ComponentName(appContext, javaClass))
+        pushPartiallyUpdate(appContext, appIds, coverViews)
+      }
     }
-    coverRequest = context.imageLoader.enqueue(
-      resolver.request(song, memoryVersion)
-        .size(size, size)
-        .scale(Scale.FILL)
-        .allowHardware(false)
-        .target(
-          onStart = { showDefault() },
-          onError = { showDefault() },
-          onSuccess = {
-            if (isCurrent()) {
-              remoteViews.setImageViewBitmap(R.id.appwidget_image, it.toBitmap())
-              pushUpdate(context, null, remoteViews)
-            }
-          }
-        )
-        .build()
-    )
+    setCover(remoteViews, bitmap)
+  }
+
+  private fun setCover(remoteViews: RemoteViews, bitmap: Bitmap?) {
+    if (bitmap != null && !bitmap.isRecycled) {
+      remoteViews.setImageViewBitmap(R.id.appwidget_image, bitmap)
+    } else {
+      remoteViews.setImageViewResource(R.id.appwidget_image, defaultDrawableRes)
+    }
+  }
+
+  fun releaseCover() {
+    coverLoader?.clear()
+    coverLoader = null
   }
 
   protected fun buildAction(context: Context, views: RemoteViews) {
@@ -268,7 +262,6 @@ abstract class BaseAppwidget
   abstract fun updateWidget(
     context: Context,
     appWidgetIds: IntArray?,
-    reloadCover: Boolean,
     primaryColor: Int
   )
 

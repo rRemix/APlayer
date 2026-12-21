@@ -79,7 +79,7 @@ class SmbRepoImpl @Inject constructor(
       database.playQueueDao().remove(keys.toList())
       playlists.map { it.id } to if (deleteSource) dao.delete(smb) else 0
     }
-    covers.invalidate(affected.map { "playlist:$it" })
+    covers.invalidate(affected.map { CoverPrefs.playlistKey(it) })
     withContext(Dispatchers.Main) { MusicServiceRemote.removeFromQueue(matches) }
     return count
   }

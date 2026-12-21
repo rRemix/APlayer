@@ -98,6 +98,12 @@ fun LibraryItemDropdownMenu(
         text = { Text(stringResource(res), color = LocalTheme.current.textPrimary) },
         onClick = {
           onDismissRequest()
+          when (res) {
+            R.string.set_album_cover, R.string.set_artist_cover, R.string.set_playlist_cover -> {
+              nav.navigate("${RouteCustomCoverCrop}/${model.getKey().toLong()}/${model.type()}")
+              return@DropdownMenuItem
+            }
+          }
           scope.launch {
             val songs = withContext(Dispatchers.IO) {
               libraryVM.loadSongs(listOf(model))
@@ -144,10 +150,6 @@ fun LibraryItemDropdownMenu(
                   if (model is PlayList) R.string.confirm_delete_playlist else R.string.confirm_delete_from_library
                 )
               }
-              // 设置封面
-              R.string.set_album_cover, R.string.set_artist_cover, R.string.set_playlist_cover -> {
-                nav.navigate("${RouteCustomCoverCrop}/${model.getKey().toLong()}/${model.type()}")
-              }
               // 列表重命名
               R.string.rename -> {
                 if (model !is PlayList) {
@@ -178,7 +180,7 @@ private fun APlayerModel.popMenuItems(): List<Int> {
       R.string.play,
       R.string.add_to_play_queue,
       R.string.add_to_playlist,
-//      R.string.set_album_cover,
+      R.string.set_album_cover,
       R.string.delete
     )
 
@@ -186,7 +188,7 @@ private fun APlayerModel.popMenuItems(): List<Int> {
       R.string.play,
       R.string.add_to_play_queue,
       R.string.add_to_playlist,
-//      R.string.set_artist_cover,
+      R.string.set_artist_cover,
       R.string.delete
     )
 
@@ -194,7 +196,7 @@ private fun APlayerModel.popMenuItems(): List<Int> {
       R.string.play,
       R.string.add_to_play_queue,
       R.string.add_to_playlist,
-//      R.string.set_playlist_cover,
+      R.string.set_playlist_cover,
       R.string.rename,
       R.string.delete
     )

@@ -1,12 +1,10 @@
 package remix.myplayer.coil
 
-import android.net.Uri
 import coil3.intercept.Interceptor
 import coil3.request.CachePolicy
 import coil3.request.ErrorResult
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
-import coil3.toUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -63,11 +61,10 @@ class CoverInterceptor(private val resolver: CoverUriResolver) : Interceptor {
       if (candidate.network && !request.networkCachePolicy.readEnabled) continue
 
       try {
-        val uri = withContext(Dispatchers.IO) { candidate.fetch() }
-        if (uri == Uri.EMPTY) continue
+        val data = withContext(Dispatchers.IO) { candidate.fetch() } ?: continue
 
         val candidateRequest = request.newBuilder()
-          .data(uri.toString().toUri())
+          .data(data)
           // A failed decode may have left invalid bytes at this disk key.
           .diskCachePolicy(
             if (request.diskCachePolicy.writeEnabled) CachePolicy.WRITE_ONLY

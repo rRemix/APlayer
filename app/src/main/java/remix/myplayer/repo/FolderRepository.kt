@@ -18,7 +18,7 @@ class FolderRepoImpl @Inject constructor(
   private val songs: SongRepository,
   private val settings: SettingPrefs
 ) : FolderRepository {
-  override fun observeFolders(): Flow<List<Folder>> = songs.observeSongs().map { songs ->
+  override fun observeFolders(): Flow<List<Folder>> = songs.observeLocalSongs().map { songs ->
     songs.groupBy { it.data.substringBeforeLast('/', "") }.map { (id, tracks) ->
       Folder(
         name = id.substringAfterLast('/'),

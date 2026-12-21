@@ -101,6 +101,7 @@ import remix.myplayer.ui.widget.library.AlbumCoverCollage
 import remix.myplayer.ui.widget.library.CoverImage
 import remix.myplayer.ui.widget.library.list.ListSong
 import remix.myplayer.ui.widget.library.rememberAlbumCoverPainters
+import remix.myplayer.ui.widget.library.rememberHasCustomCover
 import remix.myplayer.util.MusicUtil
 import remix.myplayer.util.ext.verticalScrollbar
 import remix.myplayer.viewmodel.DetailState
@@ -126,7 +127,8 @@ fun DetailScreen(
     model
   }
   val detailState by vm.state.collectAsStateWithLifecycle()
-  val coverPainters = if (detailModel is Album) {
+  val singleCover = rememberHasCustomCover(detailModel) || detailModel is Album
+  val coverPainters = if (singleCover) {
     emptyList()
   } else {
     rememberAlbumCoverPainters(detailState.coverSongs, detailModel, DetailCoverSize)
@@ -260,6 +262,7 @@ fun DetailScreen(
             detailModel,
             detailState,
             coverPainters,
+            singleCover,
             modifier = Modifier.graphicsLayer {
               alpha = (1f - headerCollapse / 0.8f).coerceIn(0f, 1f)
             },
@@ -404,6 +407,7 @@ private fun DetailHeader(
   model: APlayerModel,
   state: DetailState,
   coverPainters: List<Painter>,
+  singleCover: Boolean,
   modifier: Modifier = Modifier
 ) {
   val theme = LocalTheme.current
@@ -411,10 +415,10 @@ private fun DetailHeader(
     val stacked = maxWidth < 300.dp || LocalDensity.current.fontScale > 1.3f
     val cover: @Composable () -> Unit = {
       val coverModifier = Modifier.size(DetailCoverSize).clip(RoundedCornerShape(4.dp))
-      if (model is Album) {
-        CoverImage(model = model, circle = false, modifier = coverModifier)  // 专辑级请求
+      if (singleCover) {
+        CoverImage(model = model, circle = false, modifier = coverModifier)
       } else {
-        AlbumCoverCollage(covers = coverPainters, modifier = coverModifier)  // 原样
+        AlbumCoverCollage(covers = coverPainters, modifier = coverModifier)
       }
     }
     val info: @Composable () -> Unit = {

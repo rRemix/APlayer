@@ -14,18 +14,16 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.app.TaskStackBuilder
-import coil3.imageLoader
-import coil3.request.Disposable
-import coil3.request.allowHardware
 import coil3.size.Scale
-import coil3.toBitmap
-import remix.myplayer.coil.coverUriResolver
 import remix.myplayer.R
+import remix.myplayer.coil.CoverLoader
+import remix.myplayer.coil.coverUriResolver
 import remix.myplayer.service.MusicService
 import remix.myplayer.service.MusicService.Companion.EXTRA_COMMAND
 import remix.myplayer.service.playback.MusicStateSource
 import remix.myplayer.ui.activity.ComposeActivity
 import remix.myplayer.ui.nav.playingScreenDeepLink
+import remix.myplayer.util.DensityUtil
 import remix.myplayer.util.ext.getPendingIntentFlag
 import timber.log.Timber
 
@@ -41,34 +39,22 @@ abstract class Notify internal constructor(internal var service: MusicService) {
   private val FLAG_ALWAYS_SHOW_TICKER = 0x1000000
   private val FLAG_ONLY_UPDATE_TICKER = 0x2000000
 
-  private var coverRequest: Disposable? = null
-  private var coverRequestId = 0L
+  private var coverLoader: CoverLoader? = null
 
-  protected fun loadCover(size: Int, onBitmap: (Bitmap?) -> Unit) {
-    val song = playbackState.song
-    val resolver = service.coverUriResolver()
-    val memoryVersion = resolver.memoryRevision(song)
-    val requestId = ++coverRequestId
-    coverRequest?.dispose()
-    fun deliver(bitmap: Bitmap?) {
-      if (!service.stop && requestId == coverRequestId &&
-        resolver.cacheKey(song) == resolver.cacheKey(playbackState.song) &&
-        memoryVersion == resolver.memoryRevision(song)) {
-        onBitmap(bitmap)
+  fun updateAndNotify() {
+    if (service.stop) return
+    val loader = coverLoader ?: CoverLoader(
+      service,
+      service.coverUriResolver(),
+      DensityUtil.dip2px(service, 128f),
+      Scale.FILL
+    ).also { coverLoader = it }
+    val bitmap = loader.load(song = { playbackState.song }) {
+      if (!service.stop) {
+        updateWithCover(loader.bitmap)
       }
     }
-    coverRequest = service.imageLoader.enqueue(
-      resolver.request(song, memoryVersion)
-        .size(size, size)
-        .scale(Scale.FILL)
-        .allowHardware(false)
-        .target(
-          onStart = { deliver(null) },
-          onError = { deliver(null) },
-          onSuccess = { deliver(it.toBitmap()) }
-        )
-        .build()
-    )
+    updateWithCover(bitmap)
   }
 
   protected val lyricManager = service.lyricManager
@@ -117,7 +103,7 @@ abstract class Notify internal constructor(internal var service: MusicService) {
     notificationManager.createNotificationChannel(playingNotificationChannel)
   }
 
-  abstract fun updateAndNotify()
+  protected abstract fun updateWithCover(bitmap: Bitmap?)
 
   fun updateWithLyric(lrc: String) {
     if (!playbackState.isPlaying) return
@@ -190,9 +176,8 @@ abstract class Notify internal constructor(internal var service: MusicService) {
    */
   fun stopForegroundAndNotification() {
     Timber.v("stopForegroundAndNotification")
-    coverRequestId++
-    coverRequest?.dispose()
-    coverRequest = null
+    coverLoader?.clear()
+    coverLoader = null
     ServiceCompat.stopForeground(service, ServiceCompat.STOP_FOREGROUND_REMOVE)
     notificationManager.cancel(PLAYING_NOTIFICATION_ID)
     clearStatusBarLyricNotification()
