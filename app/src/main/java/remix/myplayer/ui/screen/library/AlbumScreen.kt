@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import remix.myplayer.R
 import remix.myplayer.data.prefs.SettingPrefs
+import remix.myplayer.helper.SectionIndexer
 import remix.myplayer.ui.nav.DetailScreenRoute
 import remix.myplayer.ui.nav.LocalNavController
 import remix.myplayer.ui.theme.LocalTheme
@@ -71,7 +72,9 @@ fun AlbumScreen() {
         state = listState,
         modifier = Modifier
           .weight(1f)
-          .verticalScrollbar(listState)
+          .verticalScrollbar(listState) { index ->
+            SectionIndexer.albumSection(albums.getOrNull(index), settingState.library.albumSortOrder)
+          }
       ) {
         itemsIndexed(albums, key = { _, album ->
           album.albumId
@@ -103,7 +106,9 @@ fun AlbumScreen() {
       LazyVerticalGrid(
         modifier = Modifier
           .weight(1f)
-          .verticalScrollbar(gridState),
+          .verticalScrollbar(gridState) { index ->
+            SectionIndexer.albumSection(albums.getOrNull(index), settingState.library.albumSortOrder)
+          },
         state = gridState,
         columns = GridCells.Fixed(spanCount()),
         content = {

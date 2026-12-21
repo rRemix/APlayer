@@ -102,6 +102,7 @@ import remix.myplayer.ui.widget.library.CoverImage
 import remix.myplayer.ui.widget.library.list.ListSong
 import remix.myplayer.ui.widget.library.rememberAlbumCoverPainters
 import remix.myplayer.ui.widget.library.rememberHasCustomCover
+import remix.myplayer.helper.SectionIndexer
 import remix.myplayer.util.MusicUtil
 import remix.myplayer.util.ext.verticalScrollbar
 import remix.myplayer.viewmodel.DetailState
@@ -159,7 +160,10 @@ fun DetailScreen(
   }
   val albumRowState = rememberLazyListState()
   val entry = LocalLifecycleOwner.current as? NavBackStackEntry
-  val settingState by settingViewModel.settingsState.collectAsStateWithLifecycle()
+  val settingVM = settingViewModel
+  val settingState by settingVM.settingsState.collectAsStateWithLifecycle()
+  val detailSortOrder = detailModel.detailSortOrder(settingState, settingVM)
+  val songStartIndex = 3 + if (detailModel is Artist && detailState.albums.isNotEmpty()) 2 else 0
   val sourceOpenAction = settingState.play.sourceOpenAction
   val resumeDialog = rememberDialogState(false)
 
@@ -255,7 +259,16 @@ fun DetailScreen(
       LazyColumn(
         state = listState,
         contentPadding = PaddingValues(bottom = 16.dp),
-        modifier = Modifier.weight(1f).verticalScrollbar(listState),
+        modifier = Modifier
+          .weight(1f)
+          .verticalScrollbar(listState) { index ->
+            if (detailState.songs.isEmpty() || detailState.failed) {
+              ""
+            } else {
+              val songIndex = (index - songStartIndex).coerceAtLeast(0)
+              SectionIndexer.songSection(detailState.songs.getOrNull(songIndex), detailSortOrder)
+            }
+          },
       ) {
         item(key = "header", contentType = "header") {
           DetailHeader(

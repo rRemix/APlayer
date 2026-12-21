@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.SharedFlow
+import remix.myplayer.helper.SectionIndexer
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
 import remix.myplayer.service.MusicServiceRemote.setPlayQueue
@@ -28,6 +29,7 @@ import remix.myplayer.viewmodel.MultiSelectState
 import remix.myplayer.viewmodel.libraryViewModel
 import remix.myplayer.viewmodel.mainViewModel
 import remix.myplayer.viewmodel.playbackViewModel
+import remix.myplayer.viewmodel.settingViewModel
 
 @Composable
 fun SongScreen(scrollToCurrentEvent: SharedFlow<Unit>? = null) {
@@ -35,6 +37,7 @@ fun SongScreen(scrollToCurrentEvent: SharedFlow<Unit>? = null) {
   val mainVM = mainViewModel
 
   val playbackState by playbackViewModel.playbackUiState.collectAsStateWithLifecycle()
+  val settingState by settingViewModel.settingsState.collectAsStateWithLifecycle()
   val multiSelectState by mainVM.multiSelectState.collectAsStateWithLifecycle()
   val listState = rememberLazyListState()
   val songs by libraryVM.songs.collectAsStateWithLifecycle()
@@ -66,7 +69,9 @@ fun SongScreen(scrollToCurrentEvent: SharedFlow<Unit>? = null) {
       state = listState,
       modifier = Modifier
         .weight(1f)
-        .verticalScrollbar(listState)
+        .verticalScrollbar(listState) { index ->
+          SectionIndexer.songSection(songs.getOrNull(index), settingState.library.songSortOrder)
+        }
     ) {
       itemsIndexed(songs, key = { _, song ->
         song.songIdentity

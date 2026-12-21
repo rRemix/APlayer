@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import remix.myplayer.R
 import remix.myplayer.data.model.audio.Folder
+import remix.myplayer.helper.SectionIndexer
 import remix.myplayer.ui.nav.DetailScreenRoute
 import remix.myplayer.ui.nav.LocalNavController
 import remix.myplayer.ui.theme.APlayerTheme
@@ -37,14 +39,18 @@ import remix.myplayer.ui.theme.icon
 import remix.myplayer.ui.widget.common.TextPrimary
 import remix.myplayer.ui.widget.common.TextSecondary
 import remix.myplayer.ui.widget.popup.LibraryItemPopupButton
+import remix.myplayer.util.ext.verticalScrollbar
 import remix.myplayer.viewmodel.MultiSelectState
 import remix.myplayer.viewmodel.libraryViewModel
 import remix.myplayer.viewmodel.mainViewModel
+import remix.myplayer.viewmodel.settingViewModel
 
 @Composable
 fun FolderScreen() {
   val libraryVM = libraryViewModel
   val folders by libraryVM.folders.collectAsStateWithLifecycle()
+  val settingState by settingViewModel.settingsState.collectAsStateWithLifecycle()
+  val listState = rememberLazyListState()
   val nav = LocalNavController.current
 
   val mainVM = mainViewModel
@@ -58,7 +64,14 @@ fun FolderScreen() {
     }
   }
 
-  LazyColumn(modifier = Modifier.fillMaxHeight()) {
+  LazyColumn(
+    state = listState,
+    modifier = Modifier
+      .fillMaxHeight()
+      .verticalScrollbar(listState) { index ->
+        SectionIndexer.folderSection(folders.getOrNull(index), settingState.library.folderSortOrder)
+      }
+  ) {
     itemsIndexed(folders, key = { _, folder ->
       folder.path
     }) { pos, folder ->

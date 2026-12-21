@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -59,102 +60,118 @@ fun PlayingPanel() {
 private fun Portrait() {
   val settingState by settingViewModel.settingsState.collectAsStateWithLifecycle()
   val pagerState = rememberPagerState { 2 }
-  Column(
-    // Both pager pages stay composed; only the selected lyrics page should keep the screen on.
-    modifier = if (settingState.playingScreen.keepScreenOn && pagerState.currentPage == 1) {
-      Modifier.keepScreenOn()
-    } else {
-      Modifier
-    },
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(30.dp)
-  ) {
-    val playbackState by playbackViewModel.playbackUiState.collectAsStateWithLifecycle()
-    val swatch by playbackViewModel.swatch.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+  val playbackState by playbackViewModel.playbackUiState.collectAsStateWithLifecycle()
+  val swatch by playbackViewModel.swatch.collectAsStateWithLifecycle()
+  val scope = rememberCoroutineScope()
 
-    PlayingTopBar(playbackState.song, swatch)
+  BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val sectionSpacing = (maxHeight * 0.036f).coerceIn(12.dp, 30.dp)
+    val miniLyricTopPadding = (sectionSpacing * 0.55f).coerceIn(8.dp, 16.dp)
 
-    HorizontalPager(
-      pagerState,
-      modifier = Modifier.weight(7f),
-      beyondViewportPageCount = 1
-    ) { page ->
-      when (page) {
-        0 -> {
-          Column(
-            modifier = Modifier
-              .fillMaxSize()
-              .padding(horizontal = 16.dp)
-              .clipToBounds()
-          ) {
-            PlayingCover(
+    Column(
+      // Both pager pages stay composed; only the selected lyrics page should keep the screen on.
+      modifier = Modifier
+        .fillMaxSize()
+        .then(
+          if (settingState.playingScreen.keepScreenOn && pagerState.currentPage == 1) {
+            Modifier.keepScreenOn()
+          } else {
+            Modifier
+          }
+        ),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(sectionSpacing)
+    ) {
+      PlayingTopBar(playbackState.song, swatch)
+
+      HorizontalPager(
+        pagerState,
+        modifier = Modifier.weight(7f),
+        beyondViewportPageCount = 1
+      ) { page ->
+        when (page) {
+          0 -> {
+            Column(
               modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-              song = playbackState.song
-            )
-            if (settingState.playingScreen.miniLyric) {
-              PlayingMiniLyric(
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+                .clipToBounds(),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.Center
+            ) {
+              BoxWithConstraints(
                 modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(top = 16.dp),
-                pagerState = pagerState, swatch = swatch
-              )
-            }
-          }
-        }
-
-        else -> {
-          Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-              .fillMaxSize()
-              .clipToBounds()
-          ) {
-            PlayingLyric(playbackState.song)
-          }
-        }
-      }
-    }
-
-    PlayingIndicator(pagerState, swatch)
-
-    PlayingSeekbarWithText(swatch)
-
-    val playingScreenBottom = settingState.playingScreen.bottom
-    val showBottomBar = playingScreenBottom != SettingPrefs.BOTTOM_SHOW_NONE
-    PlayingControl(Modifier.weight(if (showBottomBar) 1f else 2f), playbackState, swatch)
-
-    if (showBottomBar) {
-      PlayingUtilityBar(
-        Modifier
-          .weight(1.5f)
-          .fillMaxWidth()
-          .padding(top = 12.dp),
-        playingScreenBottom,
-        playbackState,
-        swatch
-      )
-    }
-
-    DisposableEffect(Unit) {
-      val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-          if (intent.action == LyricManager.ACTION_LYRIC) {
-            val extra = intent.getIntExtra(LyricManager.EXTRA_LYRIC, -1)
-            if (extra == LyricManager.SHOW_OFFSET_PANEL) {
-              scope.launch {
-                pagerState.animateScrollToPage(1)
+                  .weight(1f, fill = false)
+                  .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+              ) {
+                PlayingCover(
+                  modifier = Modifier.size(minOf(maxWidth, maxHeight)),
+                  song = playbackState.song
+                )
+              }
+              if (settingState.playingScreen.miniLyric) {
+                PlayingMiniLyric(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = miniLyricTopPadding),
+                  pagerState = pagerState, swatch = swatch
+                )
               }
             }
           }
+
+          else -> {
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier
+                .fillMaxSize()
+                .clipToBounds()
+            ) {
+              PlayingLyric(playbackState.song)
+            }
+          }
         }
       }
-      registerLocalReceiver(receiver, IntentFilter(LyricManager.ACTION_LYRIC))
-      onDispose {
-        unregisterLocalReceiver(receiver)
+
+      PlayingIndicator(pagerState, swatch)
+
+      PlayingSeekbarWithText(swatch)
+
+      val playingScreenBottom = settingState.playingScreen.bottom
+      val showBottomBar = playingScreenBottom != SettingPrefs.BOTTOM_SHOW_NONE
+      PlayingControl(Modifier.weight(if (showBottomBar) 1f else 2f), playbackState, swatch)
+
+      if (showBottomBar) {
+        PlayingUtilityBar(
+          Modifier
+            .weight(1.5f)
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+          playingScreenBottom,
+          playbackState,
+          swatch
+        )
       }
+    }
+  }
+
+  DisposableEffect(Unit) {
+    val receiver = object : BroadcastReceiver() {
+      override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == LyricManager.ACTION_LYRIC) {
+          val extra = intent.getIntExtra(LyricManager.EXTRA_LYRIC, -1)
+          if (extra == LyricManager.SHOW_OFFSET_PANEL) {
+            scope.launch {
+              pagerState.animateScrollToPage(1)
+            }
+          }
+        }
+      }
+    }
+    registerLocalReceiver(receiver, IntentFilter(LyricManager.ACTION_LYRIC))
+    onDispose {
+      unregisterLocalReceiver(receiver)
     }
   }
 }
