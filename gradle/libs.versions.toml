@@ -43,6 +43,7 @@ profileinstaller = "1.4.1"
 rules = "1.7.0"
 annotation = "1.7.0"
 coreSplashscreen = "1.2.0"
+brotliDec = "0.1.2"
 
 [plugins]
 application = { id = "com.android.application", version.ref = "agp" }
@@ -100,6 +101,7 @@ leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary-android", v
 xxpermissions = { module = "com.github.getActivity:XXPermissions", version.ref = "xxpermissions" }
 sardine-android = { group = "com.github.thegrizzlylabs", name = "sardine-android", version.ref = "sardineAndroid" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
+brotli-dec = { group = "org.brotli", name = "dec", version.ref = "brotliDec" }
 
 # compose
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }

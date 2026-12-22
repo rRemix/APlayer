@@ -256,6 +256,7 @@ dependencies {
         exclude(group = "xpp3", module = "xpp3")
     }
     implementation(libs.timber)
+    implementation(libs.brotli.dec)
 
     debugImplementation(libs.leakcanary)
 
