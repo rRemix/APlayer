@@ -45,21 +45,27 @@ class ProgressManager @Inject constructor(
     }
     progressJob = scope.launch {
       while (isActive) {
-        val playback = playbackProvider()
-        val progress = playback.position
-        if (settingPrefs.playAtBreakPoint && progress > 0) {
-          settingPrefs.lastProgress = progress.toInt()
-        }
-        saveSource(playback)
-
+        saveProgress(playbackProvider())
         delay(INTERVAL_SAVE_PROGRESS)
       }
     }
   }
 
-  fun stop() {
+  fun saveProgress(playback: Playback) {
+    val progress = playback.position
+    if (settingPrefs.playAtBreakPoint && progress > 0) {
+      settingPrefs.lastProgress = progress.toInt()
+    }
+    saveSource(playback)
+  }
+
+  fun stopPeriodicSave() {
     progressJob?.cancel()
     progressJob = null
+  }
+
+  fun stop() {
+    stopPeriodicSave()
     cancelResume()
     sourceJob?.cancel()
     sourceJob = null

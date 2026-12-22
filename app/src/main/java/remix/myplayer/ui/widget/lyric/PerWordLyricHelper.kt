@@ -1,5 +1,6 @@
 package remix.myplayer.ui.widget.lyric
 
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -12,6 +13,20 @@ object PerWordLyricHelper {
    * fraction：当前字符内的小数进度（0f..1f），用于绘制该字符的部分填充
    */
   data class PerCharProgress(val endIndex: Int, val fraction: Float)
+
+  class WholePathCache(private val layout: TextLayoutResult) {
+    private var lastWhole = -1
+    private var cachedPath: Path? = null
+
+    fun get(whole: Int): Path? {
+      if (whole <= 0) return null
+      if (whole != lastWhole) {
+        lastWhole = whole
+        cachedPath = layout.getPathForRange(0, whole)
+      }
+      return cachedPath
+    }
+  }
 
   /**
    * 已完成的整字符数 + 当前字符内的小数进度
@@ -38,7 +53,8 @@ object PerWordLyricHelper {
     layoutSung: TextLayoutResult,
     contentLength: Int,
     endIndex: Int,
-    endFraction: Float
+    endFraction: Float,
+    wholePath: Path? = null
   ) {
     // 未开始只绘制未唱文本
     if (endIndex <= 0 && endFraction <= 0f) {
@@ -58,7 +74,7 @@ object PerWordLyricHelper {
 
     if (whole > 0) {
       // 先绘制已完成的整字符部分
-      val pathWhole = layoutSung.getPathForRange(0, whole)
+      val pathWhole = wholePath ?: layoutSung.getPathForRange(0, whole)
       clipPath(pathWhole) { drawText(layoutSung) }
     }
 

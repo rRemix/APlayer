@@ -18,11 +18,16 @@ import remix.myplayer.util.ext.clickableWithoutRipple
 import remix.myplayer.viewmodel.settingViewModel
 
 @Composable
-internal fun PlayingMiniLyric(modifier: Modifier = Modifier, pagerState: PagerState, swatch: Palette.Swatch) {
+internal fun PlayingMiniLyric(
+  modifier: Modifier = Modifier,
+  pagerState: PagerState,
+  swatch: Palette.Swatch,
+  active: Boolean = true
+) {
   val scope = rememberCoroutineScope()
   val theme = LocalTheme.current
   val titleColor = if (theme.isLight) Color(swatch.titleTextColor) else theme.textPrimary
-  val lyric = rememberLyricLineState(settingViewModel.lyricManager)
+  val lyric = rememberLyricLineState(settingViewModel.lyricManager, enabled = active)
 
   Box(
     modifier = modifier
@@ -39,7 +44,7 @@ internal fun PlayingMiniLyric(modifier: Modifier = Modifier, pagerState: PagerSt
       fontWeight = FontWeight.Medium,
       useShadow = false,
       horizontalAlignment = Alignment.Start,
-      progress = lyric.progress,
+      progressProvider = lyric.progressProvider,
       line = lyric.line
     )
   }

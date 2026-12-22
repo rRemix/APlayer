@@ -23,7 +23,9 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +86,13 @@ private fun Portrait() {
     ) {
       PlayingTopBar(playbackState.song, swatch)
 
+      val isCoverActive by remember(pagerState) {
+        derivedStateOf { pagerState.currentPage == 0 || pagerState.isScrollInProgress }
+      }
+      val isLyricActive by remember(pagerState) {
+        derivedStateOf { pagerState.currentPage == 1 || pagerState.isScrollInProgress }
+      }
+
       HorizontalPager(
         pagerState,
         modifier = Modifier.weight(7f),
@@ -115,7 +124,9 @@ private fun Portrait() {
                   modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = miniLyricTopPadding),
-                  pagerState = pagerState, swatch = swatch
+                  pagerState = pagerState,
+                  swatch = swatch,
+                  active = isCoverActive
                 )
               }
             }
@@ -128,7 +139,7 @@ private fun Portrait() {
                 .fillMaxSize()
                 .clipToBounds()
             ) {
-              PlayingLyric(playbackState.song)
+              PlayingLyric(playbackState.song, active = isLyricActive)
             }
           }
         }

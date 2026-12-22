@@ -42,16 +42,23 @@ internal fun PlayingSeekbarWithText(
   // 右侧时间默认显示剩余时间，点击切换为总时长
   var showRemaining by rememberSaveable { mutableStateOf(true) }
 
-  ProgressAware { progress, duration ->
+  ProgressAware(interval = 200L) { progress, duration ->
     val seekBarUiState by playbackVM.seekBarUiState.collectAsStateWithLifecycle()
 
-    val time = remember(seekBarUiState, progress, duration) {
-      if (duration <= 0) {
+    val elapsed = seekBarUiState.uiProgress ?: progress
+    val elapsedSec = elapsed / 1000L
+    val durationSec = duration / 1000L
+    val remainingSec = (duration - elapsed).coerceAtLeast(0L) / 1000L
+    val hasDuration = duration > 0L
+    val time = remember(elapsedSec, durationSec, remainingSec, hasDuration) {
+      if (!hasDuration) {
         Time("00:00", "00:00", "00:00")
       } else {
-        val elapsed = seekBarUiState.uiProgress ?: progress
-        val remaining = duration - elapsed
-        Time(Util.getTime(elapsed), Util.getTime(remaining), Util.getTime(duration))
+        Time(
+          Util.getTime(elapsedSec * 1000L),
+          Util.getTime(remainingSec * 1000L),
+          Util.getTime(durationSec * 1000L)
+        )
       }
     }
 
@@ -113,7 +120,8 @@ internal fun PlayingSeekbarWithText(
         modifier = Modifier
           .height(12.dp)
           .weight(1f),
-        properties = sliderProperties
+        properties = sliderProperties,
+        animateValue = false
       )
 
       Text(

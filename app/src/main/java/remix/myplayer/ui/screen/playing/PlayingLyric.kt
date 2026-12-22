@@ -36,11 +36,12 @@ import remix.myplayer.R
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.lyric.LyricLine
 import remix.myplayer.lyric.LyricManager
+import remix.myplayer.lyric.PerWordLyricLine
 import remix.myplayer.lyric.provider.ILyricsProvider
 import remix.myplayer.lyric.provider.UriProvider
 import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.ui.theme.LocalTheme
-import remix.myplayer.ui.widget.app.ProgressAware
+import remix.myplayer.ui.widget.app.ProgressStateAware
 import remix.myplayer.ui.widget.common.TextPrimary
 import remix.myplayer.ui.widget.common.TextSecondary
 import remix.myplayer.util.Util.registerLocalReceiver
@@ -52,7 +53,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Composable
-internal fun PlayingLyric(song: Song) {
+internal fun PlayingLyric(song: Song, active: Boolean = true) {
   val context = LocalContext.current
 
   val settingVM = settingViewModel
@@ -93,15 +94,20 @@ internal fun PlayingLyric(song: Song) {
       )
     }
   } else {
-    ProgressAware { progress, duration ->
+    val hasPerWord = remember(lyrics) { lyrics.any { it is PerWordLyricLine } }
+    ProgressStateAware(
+      interval = if (hasPerWord) 0L else 100L,
+      enabled = active
+    ) { progressProvider, duration ->
       Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
         LyricContainer(
           Modifier.fillMaxSize(),
           lyrics,
-          progress,
+          progressProvider,
           duration,
           lyricOffset,
           settingState.lyric.fontScale,
+          active = active,
         )
 
         if (panelState.show) {

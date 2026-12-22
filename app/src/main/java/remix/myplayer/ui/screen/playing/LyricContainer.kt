@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,13 +63,15 @@ private const val BOUNDS_UPDATE_EPSILON_PX = 0.5f
 internal fun LyricContainer(
   modifier: Modifier,
   lyrics: List<LyricLine>,
-  rawProgress: Long,
+  progressProvider: () -> Long,
   rawDuration: Long,
   offset: Long,
-  fontScale: Float
+  fontScale: Float,
+  active: Boolean = true
 ) {
   val seekBarUiState by playbackViewModel.seekBarUiState.collectAsStateWithLifecycle()
-  val progress = (seekBarUiState.uiProgress ?: rawProgress) + offset
+  val currentSeekProgress = rememberUpdatedState(seekBarUiState.uiProgress)
+  val currentOffset = rememberUpdatedState(offset)
   val duration = rawDuration + offset
 
   val playbackVM = playbackViewModel
@@ -134,79 +138,39 @@ internal fun LyricContainer(
         val isHighLight = index == highlightIndex
         val showSeek = !allowProgressUpdates && index == centerLineIndex
         val renderAsHighlight = isHighLight || showSeek
-        val scale by animateFloatAsState(
-          targetValue = if (isHighLight) HIGHLIGHT_SCALE else 1.0f,
-          animationSpec = DEFAULT_ANIM_SPEC
-        )
-        val scaleModifier = if (abs(scale - 1f) > 0.001f) {
-          Modifier.graphicsLayer(scaleX = scale, scaleY = scale)
-        } else {
-          Modifier
-        }
-        Box(
-          modifier = Modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { c ->
-              val newTop = c.positionInParent().y
-              val newHeight = c.size.height.toFloat()
-              val oldBound = lineBounds[index]
-              if (oldBound == null ||
-                abs(oldBound.top - newTop) > BOUNDS_UPDATE_EPSILON_PX ||
-                abs(oldBound.height - newHeight) > BOUNDS_UPDATE_EPSILON_PX
-              ) {
-                lineBounds[index] = LineBounds(newTop, newHeight)
+        val lineProgressProvider =
+          if (allowProgressUpdates && isHighLight && line is PerWordLyricLine) {
+            val endTime = max(line.time, lyrics.getOrNull(index + 1)?.time ?: duration)
+            remember(line, endTime, progressProvider) {
+              {
+                val p = (currentSeekProgress.value ?: progressProvider()) + currentOffset.value
+                line.getProgress(p.coerceIn(line.time, endTime), endTime)
               }
             }
-            .clickWithRipple(circle = false) {
-              playbackVM.setProgress(line.time)
-              allowProgressUpdates = true
-            }
-            .padding(vertical = 2.dp),
-          contentAlignment = Alignment.Center
-        ) {
-          Column(
-            modifier = Modifier
-              // 预留缩放后的空间，避免高亮时长句被裁切
-              .fillMaxWidth(LYRIC_WIDTH_FRACTION)
-              .then(scaleModifier),
-            horizontalAlignment = Alignment.CenterHorizontally
-          ) {
-            if (renderAsHighlight) {
-              val endTime = max(line.time, lyrics.getOrNull(index + 1)?.time ?: duration)
-
-              LyricMultiLine(
-                LocalTheme.current.textPrimary,
-                LocalTheme.current.textSecondary,
-                fontSize = fontSize,
-                // 如果是逐行歌词并且允许更新进度则分开绘制，否则只绘制已唱
-                if (allowProgressUpdates && isHighLight && line is PerWordLyricLine) {
-                  line.getProgress(
-                    progress.coerceIn(line.time, endTime),
-                    endTime
-                  )
-                } else null,
-                line,
-              )
-            } else {
-              TextSecondary(
-                line.content,
-                fontSize = fontSize,
-                maxLine = Int.MAX_VALUE,
-                textAlign = TextAlign.Center
-              )
-            }
-
-            if (!line.translation.isNullOrEmpty()) {
-              TextSecondary(
-                line.translation ?: "",
-                fontSize = 15.sp,
-                maxLine = Int.MAX_VALUE,
-                textAlign = TextAlign.Center
-              )
-            }
+          } else {
+            null
           }
 
-        }
+        LyricRow(
+          line = line,
+          isHighLight = isHighLight,
+          renderAsHighlight = renderAsHighlight,
+          fontSize = fontSize,
+          lineProgressProvider = lineProgressProvider,
+          onBoundsChanged = { newTop, newHeight ->
+            val oldBound = lineBounds[index]
+            if (oldBound == null ||
+              abs(oldBound.top - newTop) > BOUNDS_UPDATE_EPSILON_PX ||
+              abs(oldBound.height - newHeight) > BOUNDS_UPDATE_EPSILON_PX
+            ) {
+              lineBounds[index] = LineBounds(newTop, newHeight)
+            }
+          },
+          onClick = {
+            playbackVM.setProgress(line.time)
+            allowProgressUpdates = true
+          }
+        )
       }
 
       // 底部占位，保证高亮行有空间滚动到视口中间
@@ -223,28 +187,50 @@ internal fun LyricContainer(
     }
   }
 
+  // 离屏恢复可见时，首次同步直接无动画定位到当前行
+  var snapNextScroll by remember { mutableStateOf(!active) }
+  LaunchedEffect(active) {
+    if (!active) {
+      snapNextScroll = true
+    } else if (snapNextScroll) {
+      delay(150)
+      snapNextScroll = false
+    }
+  }
+
+  // 进度更新：用 derivedStateOf 过滤同句内的逐帧变化，仅在行号变化时更新状态
+  val syncedHighlightIndex by remember(lyrics, progressProvider) {
+    derivedStateOf {
+      if (dragging || !allowProgressUpdates || lyrics.isEmpty()) {
+        -1
+      } else {
+        val p = (currentSeekProgress.value ?: progressProvider()) + currentOffset.value
+        lyrics.binarySearchBy(p) { it.time }
+          .let { if (it < 0) -(it + 1) - 1 else it }
+          .coerceAtLeast(0)
+      }
+    }
+  }
+  LaunchedEffect(syncedHighlightIndex) {
+    if (syncedHighlightIndex >= 0 && syncedHighlightIndex != highlightIndex) {
+      highlightIndex = syncedHighlightIndex
+    }
+  }
+
   // 滚动到视图中心
   LaunchedEffect(highlightIndex, viewportHeightPx, lineBounds.getOrNull(highlightIndex)) {
     // 手动拖动和惯性滚动期间，布局变化不能触发自动定位。
     if (dragging || lyrics.isEmpty() || viewportHeightPx == 0) return@LaunchedEffect
     val bound = lineBounds.getOrNull(highlightIndex) ?: return@LaunchedEffect
     val target = ((bound.top + bound.height / 2f) - viewportHeightPx / 2f).roundToInt()
-    // 根据seekbar状态决定是否需要动画滚动
-    if (!seekBarUiState.interacting) {
-      scrollState.animateScrollTo(target, DEFAULT_ANIM_SPEC)
-    } else {
+    // 离屏、拖动进度条或刚恢复可见时直接定位，不播滚动动画
+    if (!active || seekBarUiState.interacting || snapNextScroll) {
       scrollState.scrollTo(target)
-    }
-  }
-
-  // 进度更新
-  LaunchedEffect(progress, lyrics) {
-    if (!dragging && allowProgressUpdates) {
-      val newIndex =
-        lyrics.binarySearchBy(progress) { it.time }.let { if (it < 0) -(it + 1) - 1 else it }
-      if (newIndex != highlightIndex) {
-        highlightIndex = newIndex.coerceAtLeast(0)
+      if (active && highlightIndex == syncedHighlightIndex) {
+        snapNextScroll = false
       }
+    } else {
+      scrollState.animateScrollTo(target, DEFAULT_ANIM_SPEC)
     }
   }
 
@@ -278,6 +264,71 @@ internal fun LyricContainer(
         ((targetBound.top + targetBound.height / 2f) - viewportHeightPx / 2f).roundToInt(),
         DEFAULT_ANIM_SPEC
       )
+    }
+  }
+}
+
+@Composable
+private fun LyricRow(
+  line: LyricLine,
+  isHighLight: Boolean,
+  renderAsHighlight: Boolean,
+  fontSize: TextUnit,
+  lineProgressProvider: (() -> Double?)?,
+  onBoundsChanged: (top: Float, height: Float) -> Unit,
+  onClick: () -> Unit,
+) {
+  val scaleState = animateFloatAsState(
+    targetValue = if (isHighLight) HIGHLIGHT_SCALE else 1.0f,
+    animationSpec = DEFAULT_ANIM_SPEC
+  )
+  Box(
+    modifier = Modifier
+      .fillMaxWidth()
+      .onGloballyPositioned { c ->
+        onBoundsChanged(c.positionInParent().y, c.size.height.toFloat())
+      }
+      .clickWithRipple(circle = false, onClick = onClick)
+      .padding(vertical = 2.dp),
+    contentAlignment = Alignment.Center
+  ) {
+    Column(
+      modifier = Modifier
+        // 预留缩放后的空间，避免高亮时长句被裁切
+        .fillMaxWidth(LYRIC_WIDTH_FRACTION)
+        .graphicsLayer {
+          val scale = scaleState.value
+          scaleX = scale
+          scaleY = scale
+        },
+      horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+      if (renderAsHighlight) {
+        LyricMultiLine(
+          LocalTheme.current.textPrimary,
+          LocalTheme.current.textSecondary,
+          fontSize = fontSize,
+          // 如果是逐字歌词并且允许更新进度则分开绘制，否则只绘制已唱
+          progressProvider = lineProgressProvider,
+          line = line,
+        )
+      } else {
+        TextSecondary(
+          line.content,
+          fontSize = fontSize,
+          maxLine = Int.MAX_VALUE,
+          textAlign = TextAlign.Center
+        )
+      }
+
+      if (!line.translation.isNullOrEmpty()) {
+        TextSecondary(
+          line.translation ?: "",
+          fontSize = 15.sp,
+          maxLine = Int.MAX_VALUE,
+          textAlign = TextAlign.Center
+        )
+      }
     }
   }
 }

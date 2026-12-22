@@ -141,7 +141,6 @@ private fun LockScreen(
   val screenWidth = with(density) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
   val offsetX = remember { Animatable(0f) }
   val scope = rememberCoroutineScope()
-  val lyric = rememberLyricLineState(lyricManager)
 
   Box(
     modifier = Modifier
@@ -295,30 +294,40 @@ private fun LockScreen(
         )
       }
 
-      Column(
-        modifier = Modifier
-          .padding(top = 40.dp)
-          .padding(12.dp)
-          .fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-      ) {
-        LyricSingleLine(
-          sungColor = Color(swatch.bodyTextColor),
-          unSungColor = Color(swatch.bodyTextColor).copy(alpha = 0.45f),
-          fontSize = 16.sp,
-          useShadow = false,
-          progress = lyric.progress,
-          line = lyric.line
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-          lyric.secondText,
-          fontSize = 16.sp,
-          color = Color(swatch.bodyTextColor).copy(alpha = 0.85f),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis
-        )
-      }
+      LockScreenLyric(lyricManager = lyricManager, swatch = swatch)
     }
+  }
+}
+
+@Composable
+private fun LockScreenLyric(
+  lyricManager: LyricManager,
+  swatch: Palette.Swatch
+) {
+  val lyric = rememberLyricLineState(lyricManager)
+
+  Column(
+    modifier = Modifier
+      .padding(top = 40.dp)
+      .padding(12.dp)
+      .fillMaxWidth(),
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    LyricSingleLine(
+      sungColor = Color(swatch.bodyTextColor),
+      unSungColor = Color(swatch.bodyTextColor).copy(alpha = 0.45f),
+      fontSize = 16.sp,
+      useShadow = false,
+      progressProvider = lyric.progressProvider,
+      line = lyric.line
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+      lyric.secondText,
+      fontSize = 16.sp,
+      color = Color(swatch.bodyTextColor).copy(alpha = 0.85f),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis
+    )
   }
 }

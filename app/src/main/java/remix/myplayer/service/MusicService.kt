@@ -256,7 +256,15 @@ class MusicService : BaseService(),
         return
       }
       field = value
-      if (value && ::playback.isInitialized) pushProgressUiState()
+      if (::playback.isInitialized) {
+        if (value) {
+          pushProgressUiState()
+          if (isPlaying) progressManager.start(this) { playback }
+        } else {
+          progressManager.saveProgress(playback)
+          progressManager.stopPeriodicSave()
+        }
+      }
       updateProgressTicker()
       lyricManager.isScreenOn = value
     }
@@ -1310,7 +1318,9 @@ class MusicService : BaseService(),
       settingPrefs.lockScreen,
       lyricManager.isDesktopLyricLocked
     )
-    progressManager.start(this) { playback }
+    if (screenOn) {
+      progressManager.start(this) { playback }
+    }
     // 保存当前播放歌曲
     settingPrefs.lastSong = song.getKey()
   }

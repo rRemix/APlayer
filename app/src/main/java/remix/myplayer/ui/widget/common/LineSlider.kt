@@ -75,13 +75,18 @@ fun LineSlider(
   steps: Int = 0,
   valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
   properties: LineSliderProperties = defaultLineSliderProperties,
+  animateValue: Boolean = true,
 ) {
   val theme = LocalTheme.current
 
-  val sliderAnimValue by animateFloatAsState(targetValue = value)
+  val sliderValue = if (animateValue) {
+    animateFloatAsState(targetValue = value).value
+  } else {
+    value
+  }
 
   Slider(
-    value = sliderAnimValue,
+    value = sliderValue,
     onValueChange = onValueChange,
     onValueChangeFinished = onValueChangeFinished,
     modifier = modifier,

@@ -296,7 +296,7 @@ private fun DesktopLyricLines(
       sungColor = sungColor,
       unSungColor = unSungColor,
       fontSize = firstLineSize.sp,
-      progress = lyric.progress,
+      progressProvider = lyric.progressProvider,
       line = lyric.line
     )
 
