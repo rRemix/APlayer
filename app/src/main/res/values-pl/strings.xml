@@ -253,7 +253,7 @@
   <string name="write_something">Za każdym razem, gdy myślę o tym utworze, ja...</string>
   <string name="song_sheet">Playlista</string>
   <string name="play_failed">Nie można odtworzyć: %s</string>
-  <string name="cant_request_audio_focus">Nie można uzyskać wyłączności audio (Audio Focus)</string>
+  <string name="cant_request_audio_focus">Nie można uzyskać fokusu audio</string>
   <string name="float_lrc">Tekst na pulpicie</string>
   <string name="closed_desktop_lrc">Tekst na pulpicie jest wyłączony</string>
   <string name="opened_desktop_lrc">Tekst na pulpicie jest włączony</string>
@@ -380,10 +380,10 @@
   <string name="list_loop_tip">Rozpocznij odtwarzanie od pierwszego utworu po dotarciu do końca playlisty</string>
   <string name="will_stop_at_x">APlayer zostanie wyłączony za %d min</string>
   <string name="saveing">Zapisywanie...</string>
-  <string name="ignore_mediastore_artwork">Ignoruj okładki z Media Store</string>
-  <string name="ignore_mediastore_artwork_tips">Ignoruje pamięć podręczną Media Store i odczytuje okładki zaszyte bezpośrednio w plikach audio (może to wydłużyć czas ładowania obrazów)</string>
-  <string name="load_embedded_cover">Wczytuj osadzone okładki</string>
-  <string name="load_embedded_cover_tips">Po włączeniu APlayer będzie wczytywać okładki albumów osadzone w plikach audio, co może wydłużyć czas ładowania</string>
+  <string name="load_local_embedded_cover">Wczytuj osadzone okładki dla utworów lokalnych</string>
+  <string name="load_local_embedded_cover_tips">Preferuj okładki osadzone w lokalnych plikach audio zamiast systemowych okładek albumów. Wczytywanie może potrwać dłużej</string>
+  <string name="load_remote_embedded_cover">Wczytuj osadzone okładki dla utworów zdalnych</string>
+  <string name="load_remote_embedded_cover_tips">Odczytuj okładki osadzone w zdalnych plikach audio. Pierwsze wczytywanie może potrwać dłużej</string>
   <string name="error_setup_inapp_billing">Problem podczas konfiguracji płatności w aplikacji: %s</string>
   <string name="error_occur">Wystąpił błąd: %s</string>
   <string name="thank_you">Dziękujemy!</string>
@@ -395,8 +395,8 @@
   <string name="app_widget_big_name">APlayer – Duży</string>
   <string name="app_widget_medium_name">APlayer – Średni</string>
   <string name="app_widget_small_name">APlayer – Mały</string>
-  <string name="app_widget_medium_transparent_name">APlayer – Średni (Przezroczysty)</string>
-  <string name="app_widget_small_transparent_name">APlayer – Mały (Przezroczysty)</string>
+  <string name="app_widget_medium_transparent_name">APlayer – Średni - Przezroczysty</string>
+  <string name="app_widget_small_transparent_name">APlayer - Mały - Przezroczysty</string>
   <string name="create_playlist_fail">Nie udało się utworzyć playlisty: </string>
   <string name="export_playlist">Eksportuj playlistę</string>
   <string name="export_play_list_tip">Eksportuj playlistę do pamięci urządzenia</string>
@@ -463,7 +463,7 @@
   <string name="always_on">Zawsze włączony</string>
   <string name="follow_system">Zgodnie z systemem</string>
   <string name="black_theme">Czarny motyw</string>
-  <string name="black_theme_tip">Używaj głębokiej czerni (Pure Black) przy włączonym ciemnym motywie</string>
+  <string name="black_theme_tip">Używaj głębokiej czerni przy włączonym ciemnym motywie</string>
 
   <string name="md_back_label">Wstecz</string>
   <string name="md_done_label">Gotowe</string>
@@ -485,8 +485,8 @@
   <string name="bass_boost">Wzmocnienie basów</string>
   <string name="virtualizer">Wirtualizator przestrzenny</string>
 
-  <string name="audio_focus">Ignoruj ostrość audio</string>
-  <string name="audio_focus_tip">Nie wstrzymuj odtwarzania po utracie ostrości audio (Audio Focus)</string>
+  <string name="audio_focus">Ignoruj fokus audio</string>
+  <string name="audio_focus_tip">Nie wstrzymuj odtwarzania po utracie fokusu audio</string>
 
   <string name="auto_play">Automatyczne odtwarzanie</string>
   <string name="auto_play_tip">Opcje automatycznego uruchamiania muzyki</string>
@@ -560,22 +560,22 @@
   <string name="buffering_wait">Buforowanie, proszę czekać...</string>
   <string name="last_play">Czas ostatniego odtworzenia</string>
   <string name="last_play_desc">Czas ostatniego odtworzenia (najnowsze u góry)</string>
-  <string name="play_cross_fade">Płynne przenikanie (Crossfade)</string>
-  <string name="play_cross_fade_tip">Stosuje efekt płynnego głośnienia i ściszania podczas odtwarzania oraz wstrzymywania utworów</string>
-  <string name="play_replay_gain">Wyrównywanie głośności (Replay Gain)</string>
+  <string name="play_cross_fade">Płynne przenikanie</string>
+  <string name="play_cross_fade_tip">Stosuje efekt płynnego zgłośnienia i ściszania podczas odtwarzania oraz wstrzymywania utworów</string>
+  <string name="play_replay_gain">Wyrównywanie głośności</string>
   <string name="play_replay_gain_disabled">Wyłączone</string>
   <string name="play_replay_gain_disabled_tip">Wyłączone</string>
   <string name="play_replay_gain_summary">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">Tryb Replay Gain</string>
-  <string name="play_replay_gain_mode_track">Tryb utworu (Track)</string>
+  <string name="play_replay_gain_mode_track">Tryb utworu</string>
   <string name="play_replay_gain_mode_track_tip">Normalizuje głośność każdego utworu z osobna</string>
-  <string name="play_replay_gain_mode_album">Tryb albumu (Album)</string>
+  <string name="play_replay_gain_mode_album">Tryb albumu</string>
   <string name="play_replay_gain_mode_album_tip">Zachowuje relatywne różnice głośności między utworami w obrębie danego albumu</string>
-  <string name="play_replay_gain_peak_protection">Ochrona przed przesterowaniem (Peak)</string>
+  <string name="play_replay_gain_peak_protection">Ochrona przed przesterowaniem</string>
   <string name="play_replay_gain_peak_protection_off">Ochrona przed przesterowaniem wyłączona</string>
-  <string name="play_replay_gain_peak_protection_tip">Zapobiega zniekształceniom (clippingowi) poprzez ograniczanie wzmocnienia na podstawie szczytowych wartości audio</string>
+  <string name="play_replay_gain_peak_protection_tip">Zapobiega zniekształceniom poprzez ograniczanie wzmocnienia na podstawie szczytowych wartości audio</string>
   <string name="play_replay_gain_gain_summary">%1$s · %2$s</string>
-  <string name="play_replay_gain_preamp">Przedwzmacniacz (Preamp)</string>
+  <string name="play_replay_gain_preamp">Przedwzmacniacz</string>
   <string name="play_replay_gain_preamp_tip">Wartość dodawana do zapisanego w tagach współczynnika ReplayGain</string>
   <string name="play_replay_gain_missing_gain">Domyślne wzmocnienie dla plików bez tagów</string>
   <string name="play_replay_gain_missing_gain_tip">Używane w przypadku plików audio pozbawionych tagów ReplayGain. Dodatnie wzmocnienie wymaga wyłączenia ochrony przed przesterowaniem.</string>
@@ -616,4 +616,11 @@
   <!-- Song menu -->
   <string name="go_to_artist">Przejdź do wykonawcy</string>
   <string name="go_to_album">Przejdź do albumu</string>
+
+  <!-- Destructive remote file operations -->
+  <string name="remote_confirm_delete_title">Usunąć z serwera zdalnego?</string>
+  <string name="remote_confirm_delete_file">Usunąć plik &quot;%1$s&quot; z serwera zdalnego? Tej operacji nie można cofnąć.</string>
+  <string name="remote_confirm_delete_directory">Usunąć katalog &quot;%1$s&quot;? W zależności od serwera jego zawartość również może zostać usunięta. Tej operacji nie można cofnąć.</string>
+  <string name="remote_confirm_delete_multiple">Usunąć wybrane pliki (%1$d) z serwera zdalnego? Tej operacji nie można cofnąć.</string>
+  <string name="remote_confirm_delete_with_directories">Usunąć wybrane elementy (%1$d), w tym katalogi (%2$d)? Niektóre serwery mogą również usunąć ich zawartość. Tej operacji nie można cofnąć.</string>
 </resources>
