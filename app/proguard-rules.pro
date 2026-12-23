@@ -8,28 +8,9 @@
 # to preserve Retrofit.create() casts in any remaining injection/worker entry points.
 -keep,allowobfuscation interface remix.myplayer.request.network.GithubApi
 
-# smbj
--dontwarn com.hierynomus.**
--dontwarn org.bouncycastle.**
--dontwarn org.slf4j.**
--dontwarn net.engio.mbassy.**
--dontwarn javax.el.**
--keepclassmembers,allowshrinking,allowobfuscation class com.hierynomus.msdfsc.ReferralCache$ReferralCacheNode {
-    static final java.util.concurrent.atomic.AtomicReferenceFieldUpdater ENTRY_UPDATER;
-}
-
--keepclassmembers class * {
-    @net.engio.mbassy.listener.Handler <methods>;
-}
-
--keep class net.engio.mbassy.dispatch.HandlerInvocation { *; }
--keep class net.engio.mbassy.dispatch.ReflectiveHandlerInvocation { *; }
--keep class net.engio.mbassy.subscription.SubscriptionContext { *; }
--keepclassmembers class * extends net.engio.mbassy.dispatch.HandlerInvocation {
-    <init>(net.engio.mbassy.subscription.SubscriptionContext);
-}
-
--keep class org.bouncycastle.jce.provider.BouncyCastleProvider { *; }
+# JNI looks up these exact names and the RemoteFile constructor by descriptor.
+-keep class remix.myplayer.data.remote.smb.SmbNativeBridge { *; }
+-keep class remix.myplayer.data.remote.RemoteFile { public <init>(...); }
 
 # 修复Android5.0 VerifyError
 -keepclassmembers class androidx.compose.ui.platform.** { *; }

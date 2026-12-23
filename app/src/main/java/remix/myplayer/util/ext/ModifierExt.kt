@@ -116,6 +116,7 @@ fun Modifier.verticalScrollbar(
 @Composable
 fun Modifier.verticalScrollbar(
   state: LazyGridState,
+  columns: Int,
   width: Dp = 8.dp,
   height: Dp = 40.dp,
   cornerRadius: Dp = width / 2,
@@ -141,14 +142,12 @@ fun Modifier.verticalScrollbar(
         1f
       } else {
         val avgHeight = visibleItems.sumOf { it.size.height } / visibleItems.size.toFloat()
-        val avgWidth = visibleItems.sumOf { it.size.width } / visibleItems.size.toFloat()
-        if (avgHeight <= 0f || avgWidth <= 0f) {
+        if (avgHeight <= 0f) {
           null
         } else {
-          val spanCount = (info.viewportSize.width / avgWidth).roundToInt().coerceAtLeast(1)
-          val totalRows = (totalCount + spanCount - 1) / spanCount
+          val totalRows = (totalCount + columns - 1) / columns
           val maxScroll = (totalRows * avgHeight - info.viewportSize.height).coerceAtLeast(1f)
-          val currentScroll = (state.firstVisibleItemIndex / spanCount) * avgHeight + state.firstVisibleItemScrollOffset
+          val currentScroll = (state.firstVisibleItemIndex / columns) * avgHeight + state.firstVisibleItemScrollOffset
           (currentScroll / maxScroll).coerceIn(0f, 1f)
         }
       }
@@ -159,15 +158,13 @@ fun Modifier.verticalScrollbar(
       val totalCount = info.totalItemsCount
       if (visibleItems.isNotEmpty() && totalCount > 0) {
         val avgHeight = visibleItems.sumOf { it.size.height } / visibleItems.size.toFloat()
-        val avgWidth = visibleItems.sumOf { it.size.width } / visibleItems.size.toFloat()
-        if (avgHeight > 0f && avgWidth > 0f) {
-          val spanCount = (info.viewportSize.width / avgWidth).roundToInt().coerceAtLeast(1)
-          val totalRows = (totalCount + spanCount - 1) / spanCount
+        if (avgHeight > 0f) {
+          val totalRows = (totalCount + columns - 1) / columns
           val maxScroll = (totalRows * avgHeight - info.viewportSize.height).coerceAtLeast(0f)
           val targetPx = fraction * maxScroll
           val row = (targetPx / avgHeight).toInt().coerceIn(0, (totalRows - 1).coerceAtLeast(0))
           val offset = (targetPx - row * avgHeight).roundToInt().coerceAtLeast(0)
-          state.scrollToItem((row * spanCount).coerceAtMost(totalCount - 1), offset)
+          state.scrollToItem((row * columns).coerceAtMost(totalCount - 1), offset)
         }
       }
     },

@@ -3,6 +3,7 @@ package remix.myplayer.viewmodel.settings
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import remix.myplayer.data.model.misc.LyricOrder
+import remix.myplayer.data.prefs.LibrarySection
 import remix.myplayer.ui.screen.playing.PlayingCoverAnimationStyle
 
 @Stable
@@ -63,10 +64,7 @@ data class LibrarySettings(
   val playListDetailSortOrder: String,
   val genreDetailSortOrder: String,
   val folderDetailSortOrder: String,
-  val albumMode: Int,
-  val artistMode: Int,
-  val genreMode: Int,
-  val playlistMode: Int,
+  val columns: Map<LibrarySection, Int>,
 )
 
 @Stable

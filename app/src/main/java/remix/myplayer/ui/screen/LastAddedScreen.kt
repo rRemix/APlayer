@@ -34,12 +34,13 @@ import remix.myplayer.ui.widget.app.MultiSelectBar
 import remix.myplayer.ui.widget.common.CommonAppBar
 import remix.myplayer.ui.widget.common.defaultAppBarActions
 import remix.myplayer.ui.widget.library.SongListHeader
-import remix.myplayer.ui.widget.library.list.ListSong
+import remix.myplayer.ui.widget.library.list.ListItem
 import remix.myplayer.util.MusicUtil
 import remix.myplayer.viewmodel.MultiSelectState
 import remix.myplayer.viewmodel.libraryViewModel
 import remix.myplayer.viewmodel.mainViewModel
 import remix.myplayer.viewmodel.playbackViewModel
+import remix.myplayer.viewmodel.settingViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +48,7 @@ fun LastAddedScreen() {
   val libraryVM = libraryViewModel
   val mainVM = mainViewModel
 
+  val settings by settingViewModel.settingsState.collectAsStateWithLifecycle()
   val playbackState by playbackViewModel.playbackUiState.collectAsStateWithLifecycle()
   val multiSelectState by mainVM.multiSelectState.collectAsStateWithLifecycle()
   val listState = rememberLazyListState()
@@ -112,21 +114,22 @@ fun LastAddedScreen() {
           val selected = selectedIds.contains(song.getKey())
           val isPlayingSong = playbackState.song.songIdentity == song.songIdentity
 
-          ListSong(
+          ListItem(
             modifier = Modifier.height(64.dp),
-            song = song,
-            modelParent = song,
+            model = song,
+            text1 = song.showName(settings.common.showDisplayName),
+            text2 = "${song.artist} · ${song.album}",
             selected = selected,
             playing = isPlayingSong,
             popupEnabled = popupEnabled,
-            onClickSong = {
+            onClick = {
               if (songs.isEmpty()) {
-                return@ListSong
+                return@ListItem
               }
 
               if (multiSelectState.where == MultiSelectState.Where.LastAdded) {
                 mainVM.updateMultiSelectModel(song)
-                return@ListSong
+                return@ListItem
               }
 
               setPlayQueue(
@@ -134,7 +137,7 @@ fun LastAddedScreen() {
                   .putExtra(MusicService.EXTRA_POSITION, pos)
               )
             },
-            onLongClickSong = {
+            onLongClick = {
               mainVM.showMultiSelect(context, MultiSelectState.Where.LastAdded, song)
             })
         }

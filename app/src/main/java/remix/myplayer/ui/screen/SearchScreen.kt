@@ -87,7 +87,7 @@ import remix.myplayer.ui.widget.app.MultiSelectBar
 import remix.myplayer.ui.widget.common.CommonAppBar
 import remix.myplayer.ui.widget.common.TextPrimary
 import remix.myplayer.ui.widget.common.TextSecondary
-import remix.myplayer.ui.widget.library.list.ListSong
+import remix.myplayer.ui.widget.library.list.ListItem
 import remix.myplayer.util.MusicUtil
 import remix.myplayer.util.Util
 import remix.myplayer.viewmodel.MultiSelectState
@@ -193,21 +193,22 @@ fun SearchScreen() {
             val selected = selectedIds.contains(song.getKey())
             val isPlayingSong = playbackState.song.songIdentity == song.songIdentity
 
-            ListSong(
+            ListItem(
               modifier = Modifier.height(64.dp),
-              song = song,
-              modelParent = song,
+              model = song,
+              text1 = song.showName(settingsState.common.showDisplayName),
+              text2 = "${song.artist} · ${song.album}",
               selected = selected,
               playing = isPlayingSong,
               popupEnabled = popupEnabled,
-              onClickSong = {
+              onClick = {
                 if (songs.isEmpty()) {
-                  return@ListSong
+                  return@ListItem
                 }
 
                 if (multiSelectState.where == MultiSelectState.Where.Search) {
                   mainVM.updateMultiSelectModel(song)
-                  return@ListSong
+                  return@ListItem
                 }
 
                 when (settingsState.play.searchPlaybackAction) {
@@ -222,7 +223,7 @@ fun SearchScreen() {
                   )
                 }
               },
-              onLongClickSong = {
+              onLongClick = {
                 mainVM.showMultiSelect(context, MultiSelectState.Where.Search, song)
               })
           }

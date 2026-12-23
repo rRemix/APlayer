@@ -1,6 +1,5 @@
 package remix.myplayer.util.ext
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
@@ -12,7 +11,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -39,21 +37,6 @@ fun ShowLyricTipDialog(onPositive: () -> Unit) {
       onPositive()
     }
   )
-}
-
-private const val PORTRAIT_SPAN_COUNT = 2
-private const val GRID_MAX_SPAN_COUNT = 6
-
-@SuppressLint("ConfigurationScreenWidthHeight")
-@Composable
-fun spanCount(): Int {
-  val portraitOrientation = LocalContext.current.isPortraitOrientation()
-  return if (portraitOrientation) {
-    PORTRAIT_SPAN_COUNT
-  } else {
-    val count = LocalConfiguration.current.screenWidthDp / 180
-    count.coerceAtMost(GRID_MAX_SPAN_COUNT)
-  }
 }
 
 @Composable

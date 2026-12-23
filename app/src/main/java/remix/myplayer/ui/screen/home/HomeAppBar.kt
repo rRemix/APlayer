@@ -13,12 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import remix.myplayer.data.model.misc.Library
 import remix.myplayer.ui.theme.LocalTheme
-import remix.myplayer.ui.widget.common.defaultAppBarActions
 import remix.myplayer.ui.widget.popup.ScreenPopupButton
 import remix.myplayer.viewmodel.settingViewModel
 import androidx.compose.foundation.layout.WindowInsets
@@ -55,16 +53,6 @@ internal fun HomeAppBar(
       if (library.tag != Library.TAG_REMOTE) {
         ScreenPopupButton(library)
       }
-
-      defaultAppBarActions.map {
-        IconButton(onClick = {
-          it.action()
-        }) {
-          Icon(
-            painter = painterResource(it.icon),
-            contentDescription = it.contentDescription
-          )
-        }
-      }
+      HomeMoreButton(library)
     })
 }

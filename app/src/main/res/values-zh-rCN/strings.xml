@@ -82,6 +82,9 @@
   <string name="plz_set_correct_time">请设置正确的时间</string>
   <string name="cancel_success">取消成功</string>
   <string name="play_random">随机播放全部(%d)</string>
+  <string name="library_layout">布局</string>
+  <string name="library_one_column">列表</string>
+  <string name="library_grid_columns">网格 · %d 列</string>
   <string name="scan_tip">大于此设置数值的音频文件就会出现在歌曲库里</string>
   <string name="search_hint">搜索歌曲 艺人 专辑</string>
   <string name="search_playback_action">点击歌曲时</string>

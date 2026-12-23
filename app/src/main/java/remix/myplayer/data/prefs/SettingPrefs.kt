@@ -18,6 +18,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
 
+enum class LibrarySection(val modeKey: String, val defaultColumns: Int = 2) {
+  SONG(PrefKeys.Setting.MODE_FOR_SONG, defaultColumns = 1),
+  ALBUM(PrefKeys.Setting.MODE_FOR_ALBUM),
+  ARTIST(PrefKeys.Setting.MODE_FOR_ARTIST),
+  GENRE(PrefKeys.Setting.MODE_FOR_GENRE),
+  PLAYLIST(PrefKeys.Setting.MODE_FOR_PLAYLIST)
+}
+
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface SettingPrefsEntryPoint {
@@ -101,10 +109,15 @@ class SettingPrefs @Inject constructor(
     return PrefKeys.Setting.CHILD_PLAYLIST_SONG_SORT_ORDER_PREFIX + playlistId
   }
 
-  var albumMode by PrefsDelegate(sp, PrefKeys.Setting.MODE_FOR_ALBUM, GRID_MODE)
-  var artistMode by PrefsDelegate(sp, PrefKeys.Setting.MODE_FOR_ARTIST, GRID_MODE)
-  var genreMode by PrefsDelegate(sp, PrefKeys.Setting.MODE_FOR_GENRE, GRID_MODE)
-  var playlistMode by PrefsDelegate(sp, PrefKeys.Setting.MODE_FOR_PLAYLIST, GRID_MODE)
+  // 沿用旧版的 0（列表）和 1（双列网格），存储值始终是列数减一。
+  fun getLibraryColumns(section: LibrarySection): Int {
+    val mode = sp.getInt(section.modeKey, section.defaultColumns - 1)
+    return mode.coerceIn(0, LIBRARY_COLUMNS.last - 1) + 1
+  }
+
+  fun setLibraryColumns(section: LibrarySection, columns: Int) {
+    sp.edit { putInt(section.modeKey, columns.coerceIn(LIBRARY_COLUMNS) - 1) }
+  }
 
   var manualScanFolder by PrefsDelegate(sp, PrefKeys.Setting.MANUAL_SCAN_FOLDER, "")
   var deleteIds by PrefsDelegate(sp, PrefKeys.Setting.BLACKLIST_SONG, emptySet<String>())
@@ -291,8 +304,7 @@ class SettingPrefs @Inject constructor(
     const val DOWNLOAD_LASTFM = 0
     const val DOWNLOAD_NETEASE = 1
 
-    const val LIST_MODE = 0
-    const val GRID_MODE = 1
+    val LIBRARY_COLUMNS = 1..4
 
     const val UI_FONT_SCALE_DEFAULT = 1.0f
     const val UI_FONT_SCALE_MIN = 0.85f

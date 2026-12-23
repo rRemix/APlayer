@@ -82,6 +82,9 @@
     <string name="plz_set_correct_time">正しい時間をセットしてください</string>
     <string name="cancel_success">キャンセルしました</string>
     <string name="play_random">すべてをシャッフル (%d)</string>
+    <string name="library_layout">表示形式</string>
+    <string name="library_one_column">リスト</string>
+    <string name="library_grid_columns">グリッド（%d 列）</string>
     <string name="scan_tip">設定より大きなファイルサイズの音楽のみがライブラリに表示されます</string>
     <string name="search_hint">曲名 アーティスト アルバム を検索</string>
     <string name="no_search_result">検索結果なし</string>

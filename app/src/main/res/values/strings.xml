@@ -83,6 +83,9 @@
   <string name="plz_set_correct_time">Please set the correct time</string>
   <string name="cancel_success">Cancel success</string>
   <string name="play_random">Shuffle all(%d)</string>
+  <string name="library_layout">Layout</string>
+  <string name="library_one_column">List</string>
+  <string name="library_grid_columns">Grid · %d columns</string>
   <string name="scan_tip">Songs and audio clips smaller than this duration will be excluded from scanning</string>
   <string name="search_hint">Search song  artist  album</string>
   <string name="search_playback_action">When tapping a song</string>

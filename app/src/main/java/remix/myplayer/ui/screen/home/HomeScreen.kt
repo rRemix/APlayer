@@ -213,14 +213,17 @@ private fun HomeContent(
       .background(LocalTheme.current.libraryBackground)
   ) {
     if (libraries.size > 1) {
+      val selectedTabIndex = pagerState.currentPage.coerceIn(0, libraries.lastIndex)
       ScrollableTabRow(
-        selectedTabIndex = pagerState.currentPage,
+        selectedTabIndex = selectedTabIndex,
         indicator = { tabPositions ->
-          TabRowDefaults.SecondaryIndicator(
-            modifier = Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
-            height = 3.dp,
-            color = LocalTheme.current.primaryReverse
-          )
+          tabPositions.getOrNull(selectedTabIndex)?.let { position ->
+            TabRowDefaults.SecondaryIndicator(
+              modifier = Modifier.tabIndicatorOffset(position),
+              height = 3.dp,
+              color = LocalTheme.current.primaryReverse
+            )
+          }
         },
         edgePadding = 0.dp,
         containerColor = LocalTheme.current.primary

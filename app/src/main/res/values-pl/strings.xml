@@ -83,6 +83,9 @@
   <string name="plz_set_correct_time">Ustaw prawidłowy czas</string>
   <string name="cancel_success">Anulowano pomyślnie</string>
   <string name="play_random">Odtwarzaj losowo wszystkie (%d)</string>
+  <string name="library_layout">Układ</string>
+  <string name="library_one_column">Lista</string>
+  <string name="library_grid_columns">Siatka · %d kolumny</string>
   <string name="scan_tip">Utwory i klipy audio krótsze niż ten czas trwania zostaną pominięte podczas skanowania</string>
   <string name="search_hint">Szukaj utworu, wykonawcy, albumu</string>
   <string name="search_playback_action">Po dotknięciu utworu</string>

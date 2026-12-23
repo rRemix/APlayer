@@ -99,7 +99,7 @@ import remix.myplayer.ui.widget.common.CommonAppBar
 import remix.myplayer.ui.widget.common.defaultAppBarActions
 import remix.myplayer.ui.widget.library.AlbumCoverCollage
 import remix.myplayer.ui.widget.library.CoverImage
-import remix.myplayer.ui.widget.library.list.ListSong
+import remix.myplayer.ui.widget.library.list.ListItem
 import remix.myplayer.ui.widget.library.rememberAlbumCoverPainters
 import remix.myplayer.ui.widget.library.rememberHasCustomCover
 import remix.myplayer.helper.SectionIndexer
@@ -261,11 +261,18 @@ fun DetailScreen(
         contentPadding = PaddingValues(bottom = 16.dp),
         modifier = Modifier
           .weight(1f)
-          .verticalScrollbar(listState) { index ->
+          .verticalScrollbar(listState) {
             if (detailState.songs.isEmpty() || detailState.failed) {
               ""
             } else {
-              val songIndex = (index - songStartIndex).coerceAtLeast(0)
+              val info = listState.layoutInfo
+              // Sticky 播放栏会一直停留在顶部，不能直接使用回调的 index（那是 stickyHeader 的 index）
+              val stickyHeight = info.visibleItemsInfo.firstOrNull { it.index == 1 }?.size ?: 0
+              val visibleTop = info.viewportStartOffset + stickyHeight
+              val firstSong = info.visibleItemsInfo.firstOrNull {
+                it.index >= songStartIndex && it.offset + it.size / 2 >= visibleTop
+              } ?: info.visibleItemsInfo.lastOrNull { it.index >= songStartIndex }
+              val songIndex = (firstSong?.index ?: songStartIndex) - songStartIndex
               SectionIndexer.songSection(detailState.songs.getOrNull(songIndex), detailSortOrder)
             }
           },
@@ -336,15 +343,16 @@ fun DetailScreen(
           contentType = { _, _ -> "song" },
         ) { index, song ->
           val playing = playbackState.song.songIdentity == song.songIdentity
-          ListSong(
+          ListItem(
             modifier = Modifier.heightIn(min = 64.dp),
-            song = song,
+            model = song,
+            text1 = song.showName(settingState.common.showDisplayName),
+            text2 = detailSongSubtitle(detailModel, song),
             modelParent = detailModel,
-            subtitle = detailSongSubtitle(detailModel, song),
             selected = selectedIds.contains(song.getKey()),
             playing = playing,
             popupEnabled = !selecting,
-            onClickSong = {
+            onClick = {
               if (selecting) {
                 mainVM.updateMultiSelectModel(song)
               } else if (playbackState.isPlaying && playing &&
@@ -355,7 +363,7 @@ fun DetailScreen(
                 playAll(false, index)
               }
             },
-            onLongClickSong = {
+            onLongClick = {
               mainVM.showMultiSelect(context, MultiSelectState.Where.Detail, song)
             },
           )

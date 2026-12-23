@@ -51,6 +51,10 @@ import remix.myplayer.helper.ItemsSorter
 import remix.myplayer.helper.SortOrder
 import remix.myplayer.data.adapter.AndroidSongMetadataReader
 import remix.myplayer.repo.usecase.DeleteSongUseCase
+import remix.myplayer.repo.usecase.GetItemSongsUseCase
+import remix.myplayer.repo.usecase.ObserveItemSongsUseCase
+import remix.myplayer.repo.usecase.SongSortPolicy
+import remix.myplayer.data.model.audio.SongMetadata
 import remix.myplayer.service.PlayQueueStore
 
 @RunWith(RobolectricTestRunner::class)
@@ -61,6 +65,8 @@ class SourceSongsTest {
   private lateinit var sources: MusicSourceRepository
   private lateinit var metadata: SongMetadataRepository
   private lateinit var songs: SongRepository
+  private lateinit var getItemSongs: GetItemSongsUseCase
+  private lateinit var observeItemSongs: ObserveItemSongsUseCase
   private lateinit var library: MediaStoreLibrary
   private lateinit var lists: PlayListRepository
   private lateinit var queue: PlayQueueRepository
@@ -80,8 +86,11 @@ class SourceSongsTest {
     library = MediaStoreLibrary(context, settings,
       db.playListDao(), db.playQueueDao(), cover)
     lists = PlayListRepoImpl(db.playListDao(), settings, cover)
-    songs = SongRepoImpl(library, sources, metadata, lists, GenreRepoImpl(context, library, settings), settings)
-    queue = PlayQueueRepoImpl(songs, db.playQueueDao(), metadata, sources)
+    val genres = GenreRepoImpl(context, library, settings)
+    songs = SongRepoImpl(library, sources, metadata)
+    getItemSongs = GetItemSongsUseCase(songs, genres, settings)
+    observeItemSongs = ObserveItemSongsUseCase(songs, lists, genres, settings)
+    queue = PlayQueueRepoImpl(songs, db.playQueueDao())
     dav = WebDav("DAV", "user", "old-password", "https://dav.test/Music", "https://dav.test/Music")
     dav.id = db.webDavDao().insertOrReplace(dav).toInt()
     smb = Smb("NAS", "WORK", "user", "smb-password", "smb://nas.test", "Music", "smb://nas.test/Music")
@@ -96,7 +105,7 @@ class SourceSongsTest {
   fun localSongsReadAlbumArtistFromMediaStoreOnOlderAndroidVersions() = runBlocking {
     media.albumArtists = mapOf(1L to "群星")
 
-    val loaded = songs.getSongs().associateBy { it.mediaStoreId }
+    val loaded = songs.localSongs().associateBy { it.mediaStoreId }
 
     assertEquals("群星", loaded.getValue(1L).albumArtist)
     assertEquals("", loaded.getValue(2L).albumArtist)
@@ -106,7 +115,7 @@ class SourceSongsTest {
   fun providersWithoutAlbumArtistStillLoadTheLibrary() = runBlocking {
     media.supportsAlbumArtist = false
 
-    val loaded = songs.getSongs()
+    val loaded = songs.localSongs()
 
     assertEquals(setOf(SongIdentity.local(1), SongIdentity.local(2)), loaded.map { it.songIdentity }.toSet())
     assertTrue(loaded.all { it.albumArtist.isEmpty() })
@@ -123,13 +132,13 @@ class SourceSongsTest {
     assertEquals(0, lists.addSongsToPlayList(keys, "Favorites"))
     settings.setPlayListDetailSortOrder(favorite, SortOrder.PLAYLIST_SONG_CUSTOM)
     val playlist = lists.getFavorite()!!
-    val loaded = songs.getSongs(listOf(playlist))
+    val loaded = getItemSongs(listOf(playlist))
     assertEquals(keys, loaded.map { it.songIdentity })
     assertFalse(lists.toggleFavorite(remote.songIdentity))
     assertTrue(lists.toggleFavorite(remote.songIdentity))
     assertTrue(lists.isFavorite(remote.songIdentity))
     queue.replace(loaded)
-    assertEquals(keys, queue.getAllSongs().first().map { it.songIdentity })
+    assertEquals(keys, queue.observeQueueSongs().first().map { it.songIdentity })
     settings.lastSong = "https://dav.test/Music/歌 %.flac"
     val store = PlayQueueStore(songs, queue, settings)
     assertEquals(1, withContext(Dispatchers.IO) { store.restore() }.position)
@@ -140,9 +149,8 @@ class SourceSongsTest {
     // A new repository instance has no directory browsing state or in-memory metadata.
     val restartedLibrary = MediaStoreLibrary(RuntimeEnvironment.getApplication(), settings,
       db.playListDao(), db.playQueueDao(), CoverPrefs(RuntimeEnvironment.getApplication()))
-    val restarted = SongRepoImpl(restartedLibrary, sources, metadata, lists,
-      GenreRepoImpl(RuntimeEnvironment.getApplication(), restartedLibrary, settings), settings)
-    assertEquals(keys, restarted.resolveSongs(keys).map { it.songIdentity })
+    val restarted = SongRepoImpl(restartedLibrary, sources, metadata)
+    assertEquals(keys, restarted.songsByIdentity(keys).map { it.songIdentity })
     assertEquals("https://dav.test/Music/%E6%AD%8C%20%25.flac", loaded[1].data)
     assertFalse(loaded.last().data.contains("password"))
   }
@@ -171,7 +179,7 @@ class SourceSongsTest {
     val second = secondSource.musicSource().song("/Music/song.flac", "song.flac")
     db.metaDataCacheDao().insert(MetaDataCache(first.getKey(), "Cached title", "Artist", "Album",
       1234, 0, 0, "2026", "Rock", "1", bitRate = "320", sampleRate = "44100"))
-    val restored = songs.resolveSongs(listOf(first.songIdentity, second.songIdentity))
+    val restored = songs.songsByIdentity(listOf(first.songIdentity, second.songIdentity))
     assertEquals("Cached title", restored[0].title)
     assertEquals("320", restored[0].bitRate)
     assertEquals("song", restored[1].title)
@@ -194,7 +202,7 @@ class SourceSongsTest {
     db.metaDataCacheDao().insert(MetaDataCache(second.getKey(), "Second tags", "B", "Album",
       2_000, 200, 2_000, "2026", "", ""))
     val keys = listOf(second.songIdentity, first.songIdentity, second.songIdentity)
-    val restored = songs.resolveSongs(keys)
+    val restored = songs.songsByIdentity(keys)
     assertEquals(keys, restored.map { it.songIdentity })
     assertEquals(listOf("Second tags", "First tags", "Second tags"), restored.map { it.title })
     assertEquals(listOf(200L, 100L, 200L), restored.map { it.size })
@@ -203,10 +211,10 @@ class SourceSongsTest {
     lists.addSongsToPlayList(keys, "Batch")
     settings.setPlayListDetailSortOrder(batch, SortOrder.PLAYLIST_SONG_CUSTOM)
     assertEquals(listOf("Second tags", "First tags"),
-      songs.getSongs(listOf(lists.allPlayLists().first().single())).map { it.title })
+      getItemSongs(listOf(lists.allPlayLists().first().single())).map { it.title })
     queue.replace(restored)
     assertEquals(listOf("Second tags", "First tags"),
-      queue.getAllSongs().first().map { it.title })
+      queue.observeQueueSongs().first().map { it.title })
   }
 
   @Test
@@ -234,14 +242,14 @@ class SourceSongsTest {
 
     settings.scanSize = 5_000_000
     library.refresh()
-    assertTrue(songs.getSongs().isEmpty())
+    assertTrue(songs.localSongs().isEmpty())
     assertEquals(keys, lists.observePlayList(id).first()!!.songIdentities)
     assertEquals(keys, queue.getIdentities())
 
     settings.scanSize = 0
     library.refresh()
-    assertEquals(keys, songs.getSongs(listOf(lists.observePlayList(id).first()!!)).map { it.songIdentity })
-    assertEquals(keys, queue.getAllSongs().first().map { it.songIdentity })
+    assertEquals(keys, getItemSongs(listOf(lists.observePlayList(id).first()!!)).map { it.songIdentity })
+    assertEquals(keys, queue.observeQueueSongs().first().map { it.songIdentity })
   }
 
   @Test
@@ -255,7 +263,7 @@ class SourceSongsTest {
     media.ids = listOf(1L)
     media.returnNullIds = true
     library.refresh()
-    assertEquals(listOf("1"), songs.getSongs().map { it.sourceKey })
+    assertEquals(listOf("1"), songs.localSongs().map { it.sourceKey })
     assertEquals(keys, lists.observePlayList(id).first()!!.songIdentities)
     assertEquals(keys, queue.getIdentities())
 
@@ -272,7 +280,7 @@ class SourceSongsTest {
     withContext(Dispatchers.IO) {
       AlbumRepoImpl(songs, settings).observeAlbums().first()
       ArtistRepoImpl(songs, settings).observeArtists().first()
-      val local = songs.getSongs()
+      val local = songs.localSongs()
       assertEquals(listOf("1", "2"), ItemsSorter.sortedSongs(local, SortOrder.TRACK_NUMBER).map { it.sourceKey })
       assertEquals(listOf("2", "1"), ItemsSorter.sortedSongs(local, SortOrder.DATE_DESC).map { it.sourceKey })
       assertEquals(2000L, local.single { it.sourceKey == "2" }.dateModified)
@@ -314,7 +322,7 @@ class SourceSongsTest {
     lists.addSongsToPlayList(listOf(SongIdentity.local(1), SongIdentity.local(2)), "First")
     lists.addSongsToPlayList(listOf(SongIdentity.local(1)), "Second")
     val models = listOf(lists.observePlayList(first).first()!!, lists.observePlayList(second).first()!!)
-    val selected = DeleteSongUseCase(settings, songs, lists, queue)
+    val selected = DeleteSongUseCase(settings, getItemSongs, lists, queue)
       .removePlaylistReferences(models, deleteSource = true, parent = null) { error("Not a favorite") }
     assertEquals(setOf(SongIdentity.local(1), SongIdentity.local(2)), selected.map { it.songIdentity }.toSet())
     assertEquals(2, selected.size)
@@ -329,7 +337,7 @@ class SourceSongsTest {
     val id = lists.insertPlayList("Delete only references")
     lists.addSongsToPlayList(listOf(SongIdentity.local(1)), "Delete only references")
     val model = lists.observePlayList(id).first()!!
-    val useCase = DeleteSongUseCase(settings, songs, lists, queue)
+    val useCase = DeleteSongUseCase(settings, getItemSongs, lists, queue)
     val calls = media.calls
     assertTrue(useCase.removePlaylistReferences(listOf(model), false, null) { error("Not a favorite") }.isEmpty())
     assertEquals(calls, media.calls)
@@ -367,12 +375,12 @@ class SourceSongsTest {
   @Test
   fun concurrentInitialReadsPublishLoadedSongsOnceAndAllSubsequentQueriesUseTheSnapshot() = runBlocking {
     val results = (1..8).map { index -> async(Dispatchers.Default) {
-      if (index % 2 == 0) songs.getSongs() else songs.observeSongs().first()
+      if (index % 2 == 0) songs.localSongs() else songs.observeLocalSongs().first()
     } }.awaitAll()
     assertTrue(results.all { result -> result.map { it.sourceKey } == listOf("1", "2") })
     assertEquals(2, media.calls)
-    assertEquals(2, songs.getSongs(SongQuery(text = "Song")).size)
-    assertEquals(listOf("2", "1", "2"), songs.resolveSongs(listOf(SongIdentity.local(2),
+    assertEquals(2, songs.localSongs(SongQuery(text = "Song")).size)
+    assertEquals(listOf("2", "1", "2"), songs.songsByIdentity(listOf(SongIdentity.local(2),
       SongIdentity.local(999), SongIdentity.local(1), SongIdentity.local(2))).map { it.sourceKey })
     assertEquals(2, media.calls)
   }
@@ -381,11 +389,11 @@ class SourceSongsTest {
   fun pathQueriesAreLiteralAndSuffixMatchesReturnAllCandidatesWithoutScanningAgain() = runBlocking {
     media.paths = mapOf(1L to "/music/100%_歌.flac", 2L to "/archive/100%_歌.flac")
     val exact = SongQuery(path = "/music/100%_歌.flac")
-    assertEquals(listOf("1"), songs.getSongs(exact).map { it.sourceKey })
-    assertEquals(listOf("1"), songs.getSongs(exact.copy(path = "\\music\\100%_歌.flac")).map { it.sourceKey })
-    assertEquals(2, songs.getSongs(SongQuery(path = "100%_歌.flac", pathMatch = PathMatch.SUFFIX)).size)
-    assertTrue(songs.getSongs(SongQuery(path = "歌.flac", pathMatch = PathMatch.SUFFIX)).isEmpty())
-    assertTrue(songs.getSongs(SongQuery(path = "", pathMatch = PathMatch.SUFFIX)).isEmpty())
+    assertEquals(listOf("1"), songs.localSongs(exact).map { it.sourceKey })
+    assertEquals(listOf("1"), songs.localSongs(exact.copy(path = "\\music\\100%_歌.flac")).map { it.sourceKey })
+    assertEquals(2, songs.localSongs(SongQuery(path = "100%_歌.flac", pathMatch = PathMatch.SUFFIX)).size)
+    assertTrue(songs.localSongs(SongQuery(path = "歌.flac", pathMatch = PathMatch.SUFFIX)).isEmpty())
+    assertTrue(songs.localSongs(SongQuery(path = "", pathMatch = PathMatch.SUFFIX)).isEmpty())
     assertEquals(2, media.calls)
   }
 
@@ -393,7 +401,7 @@ class SourceSongsTest {
   fun subscriptionsFollowScansAndDetailSortChangesWithoutRescanningForSort() = runBlocking {
     val emissions = Channel<List<Song>>(Channel.UNLIMITED)
     val job = launch(Dispatchers.Default) {
-      songs.observeSongs(Album(1L, "Album", 1L, "Artist", 2)).collect { emissions.send(it) }
+      observeItemSongs(Album(1L, "Album", 1L, "Artist", 2)).collect { emissions.send(it) }
     }
     try {
       assertEquals(listOf("1", "2"), withTimeout(5000) { emissions.receive() }.map { it.sourceKey })
@@ -412,7 +420,7 @@ class SourceSongsTest {
   fun changingGenreDetailSortReordersExistingMembersWithoutQueryingMediaStoreAgain() = runBlocking {
     val emissions = Channel<List<Song>>(Channel.UNLIMITED)
     val job = launch(Dispatchers.Default) {
-      songs.observeSongs(Genre(1L, "Rock", 2)).collect { emissions.send(it) }
+      observeItemSongs(Genre(1L, "Rock", 2)).collect { emissions.send(it) }
     }
     try {
       assertEquals(listOf("1", "2"), withTimeout(5000) { emissions.receive() }.map { it.sourceKey })
@@ -431,7 +439,7 @@ class SourceSongsTest {
   @Test
   fun nativeGenreMembershipUsesFilteredSnapshotInstancesAndRefreshesWhenSongsAreUnchanged() = runBlocking {
     val genres = GenreRepoImpl(RuntimeEnvironment.getApplication(), library, settings)
-    val snapshot = songs.getSongs()
+    val snapshot = songs.localSongs()
     assertEquals(listOf(2), genres.observeGenres().first().map { it.count })
     val members = genres.getSongs(1L)
     assertEquals(listOf("1", "2"), members.map { it.sourceKey })
@@ -451,15 +459,15 @@ class SourceSongsTest {
     val id = lists.insertPlayList("Mix")
     val remote = dav.musicSource().song("remote.flac", "remote.flac").songIdentity
     lists.addSongsToPlayList(listOf(SongIdentity.local(1), remote), "Mix")
-    assertEquals(2, songs.getSongs().size)
+    assertEquals(2, songs.localSongs().size)
     media.returnNull = true
     media.ids = emptyList()
     library.refresh()
-    assertEquals(2, songs.getSongs().size)
+    assertEquals(2, songs.localSongs().size)
     assertEquals(2, lists.observePlayList(id).first()!!.songIdentities.size)
     media.returnNull = false
     library.refresh()
-    assertTrue(songs.getSongs().isEmpty())
+    assertTrue(songs.localSongs().isEmpty())
     assertEquals(listOf(remote), lists.observePlayList(id).first()!!.songIdentities)
   }
 
@@ -467,13 +475,13 @@ class SourceSongsTest {
   fun revokedPermissionDoesNotQueryTheProviderOrDeleteSavedReferences() = runBlocking {
     val id = lists.insertPlayList("Keep")
     lists.addSongsToPlayList(listOf(SongIdentity.local(1)), "Keep")
-    assertEquals(2, songs.getSongs().size)
+    assertEquals(2, songs.localSongs().size)
     val calls = media.calls
     shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.READ_EXTERNAL_STORAGE)
     media.ids = emptyList()
     library.refresh()
     assertEquals(calls, media.calls)
-    assertEquals(2, songs.getSongs().size)
+    assertEquals(2, songs.localSongs().size)
     assertEquals(listOf(SongIdentity.local(1)), lists.observePlayList(id).first()!!.songIdentities)
   }
 
@@ -485,8 +493,92 @@ class SourceSongsTest {
     settings.setPlayListDetailSortOrder(id, SortOrder.PLAYLIST_SONG_CUSTOM)
     val saved = lists.observePlayList(id).first()!!
     lists.deletePlayList(id)
-    assertEquals(keys, songs.getSongs(listOf(saved)).map { it.songIdentity })
-    assertTrue(songs.observeSongs(saved).first().isEmpty())
+    assertEquals(keys, getItemSongs(listOf(saved)).map { it.songIdentity })
+    assertTrue(observeItemSongs(saved).first().isEmpty())
+  }
+
+  @Test
+  fun originalOrderAndUserPreferenceAreExplicitAndMultiItemExpansionKeepsItemBoundaries() = runBlocking {
+    val id = lists.insertPlayList("Order")
+    val savedKeys = listOf(SongIdentity.local(2), SongIdentity.local(1))
+    lists.addSongsToPlayList(savedKeys, "Order")
+    val playlist = lists.observePlayList(id).first()!!
+    settings.setPlayListDetailSortOrder(id, SortOrder.SONG_A_Z)
+    settings.albumDetailSortOrder = SortOrder.SONG_Z_A
+    val album = Album(1L, "Album", 1L, "Artist", 2)
+
+    assertEquals(savedKeys, getItemSongs(playlist, SongSortPolicy.ORIGINAL).map { it.songIdentity })
+    assertEquals(savedKeys.reversed(), getItemSongs(playlist).map { it.songIdentity })
+    assertEquals(savedKeys, observeItemSongs(playlist, SongSortPolicy.ORIGINAL).first().map { it.songIdentity })
+    assertEquals(savedKeys.reversed(), observeItemSongs(playlist).first().map { it.songIdentity })
+    assertEquals(savedKeys.reversed() + savedKeys,
+      getItemSongs(listOf(playlist, album)).map { it.songIdentity })
+  }
+
+  @Test
+  fun remoteIdentityObservationTracksCacheAndSourceChangesWithoutLoadingMediaStore() = runBlocking {
+    val remote = dav.musicSource().song("/Music/remote.flac", "remote.flac")
+    val keys = listOf(remote.songIdentity, remote.songIdentity)
+    assertTrue(songs.observeSongsByIdentity(emptyList()).first().isEmpty())
+    assertEquals(0, media.calls)
+    val emissions = Channel<List<Song>>(Channel.UNLIMITED)
+    val job = launch(Dispatchers.Default) {
+      songs.observeSongsByIdentity(keys).collect { emissions.send(it) }
+    }
+    try {
+      val initial = withTimeout(5000) { emissions.receive() }
+      assertEquals(keys, initial.map { it.songIdentity })
+      assertEquals(listOf("remote", "remote"), initial.map { it.title })
+      assertTrue(metadata.cacheIfAbsent(remote, SongMetadata("Cached title", "Album", "Artist",
+        1000, "2026", "", null)))
+      val cached = withTimeout(5000) { emissions.receive() }
+      assertEquals(listOf("Cached title", "Cached title"), cached.map { it.title })
+      dav.server = "https://new.test/Library"
+      db.webDavDao().insertOrReplace(dav)
+      val relocated = withTimeout(5000) { emissions.receive() }
+      assertEquals(keys, relocated.map { it.songIdentity })
+      assertTrue(relocated.all { it.data == "https://new.test/Library/remote.flac" })
+      db.webDavDao().delete(dav)
+      assertTrue(withTimeout(5000) { emissions.receive() }.isEmpty())
+      assertNull(songs.songByIdentity(remote.songIdentity))
+      assertEquals(0, media.calls)
+    } finally { job.cancelAndJoin() }
+  }
+
+  @Test
+  fun localIdentityObservationKeepsRequestOrderAndTracksSnapshotChanges() = runBlocking {
+    val keys = listOf(SongIdentity.local(2), SongIdentity.local(999), SongIdentity.local(1), SongIdentity.local(2))
+    val emissions = Channel<List<Song>>(Channel.UNLIMITED)
+    val job = launch(Dispatchers.Default) {
+      songs.observeSongsByIdentity(keys).collect { emissions.send(it) }
+    }
+    try {
+      assertEquals(listOf("2", "1", "2"), withTimeout(5000) { emissions.receive() }.map { it.sourceKey })
+      media.ids = listOf(1L)
+      library.refresh()
+      assertEquals(listOf("1"), withTimeout(5000) { emissions.receive() }.map { it.sourceKey })
+    } finally { job.cancelAndJoin() }
+  }
+
+  @Test
+  fun observingPlaylistFollowsMemberChangesButActionsStillUseTheSuppliedSnapshot() = runBlocking {
+    val id = lists.insertPlayList("Live")
+    val local = SongIdentity.local(1)
+    val remote = dav.musicSource().song("/Music/live.flac", "live.flac").songIdentity
+    lists.addSongsToPlayList(listOf(local, remote), "Live")
+    val saved = lists.observePlayList(id).first()!!
+    val emissions = Channel<List<Song>>(Channel.UNLIMITED)
+    val job = launch(Dispatchers.Default) {
+      observeItemSongs(saved, SongSortPolicy.ORIGINAL).collect { emissions.send(it) }
+    }
+    try {
+      assertEquals(listOf(local, remote), withTimeout(5000) { emissions.receive() }.map { it.songIdentity })
+      lists.removeSongs(id, setOf(local))
+      assertEquals(listOf(remote), withTimeout(5000) { emissions.receive() }.map { it.songIdentity })
+      assertEquals(listOf(local, remote), getItemSongs(saved, SongSortPolicy.ORIGINAL).map { it.songIdentity })
+      lists.deletePlayList(id)
+      assertTrue(withTimeout(5000) { emissions.receive() }.isEmpty())
+    } finally { job.cancelAndJoin() }
   }
 
   class TestMediaProvider : ContentProvider() {

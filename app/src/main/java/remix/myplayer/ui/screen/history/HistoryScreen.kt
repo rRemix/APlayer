@@ -26,16 +26,18 @@ import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.ui.widget.common.AppBarAction
 import remix.myplayer.ui.widget.common.CommonAppBar
 import remix.myplayer.ui.widget.library.SongListHeader
-import remix.myplayer.ui.widget.library.list.ListSong
+import remix.myplayer.ui.widget.library.list.ListItem
 import remix.myplayer.util.MusicUtil
 import remix.myplayer.viewmodel.libraryViewModel
 import remix.myplayer.viewmodel.playbackViewModel
+import remix.myplayer.viewmodel.settingViewModel
 import remix.myplayer.viewmodel.timerViewModel
 
 @Composable
 fun HistoryScreen() {
   val items by libraryViewModel.historySongs.collectAsStateWithLifecycle()
   val songs = items.map { it.first }
+  val settings by settingViewModel.settingsState.collectAsStateWithLifecycle()
   val playbackState by playbackViewModel.playbackUiState.collectAsStateWithLifecycle()
 
   Scaffold(
@@ -62,16 +64,17 @@ fun HistoryScreen() {
           val song = item.first
           val isPlayingSong = playbackState.song.songIdentity == song.songIdentity
 
-          ListSong(
+          ListItem(
             modifier = Modifier.height(64.dp),
-            song = song,
-            modelParent = song,
+            model = song,
+            text1 = song.showName(settings.common.showDisplayName),
+            text2 = "${song.artist} · ${song.album}",
             selected = false,
             playing = isPlayingSong,
-            num = item.second,
-            onClickSong = {
+            playCount = item.second,
+            onClick = {
               if (songs.isEmpty()) {
-                return@ListSong
+                return@ListItem
               }
 
               setPlayQueue(
@@ -79,8 +82,8 @@ fun HistoryScreen() {
                   .putExtra(MusicService.EXTRA_POSITION, pos)
               )
             },
-            onLongClickSong = {
-            })
+            onLongClick = {}
+          )
         }
       }
     }

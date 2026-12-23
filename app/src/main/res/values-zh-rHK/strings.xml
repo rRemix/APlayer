@@ -82,6 +82,9 @@
   <string name="plz_set_correct_time">請輸入正確的時間</string>
   <string name="cancel_success">取消成功</string>
   <string name="play_random">隨機播放全部(%d)</string>
+  <string name="library_layout">版面</string>
+  <string name="library_one_column">列表</string>
+  <string name="library_grid_columns">網格 · %d 欄</string>
   <string name="scan_tip">僅大於此設定數值的音訊檔案將出現在音樂庫中</string>
   <string name="search_hint">搜尋曲目 藝術家 專輯</string>
   <string name="search_playback_action">點擊曲目時</string>

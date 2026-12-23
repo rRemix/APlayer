@@ -163,6 +163,9 @@ object PrefKeys {
     /** 列表歌曲名是否取代为文件夹名 */
     const val SHOW_DISPLAYNAME = "show_displayname"
 
+    /** 歌曲列表的显示模式 */
+    const val MODE_FOR_SONG = "mode_for_song"
+
     /** 专辑列表的显示模式 */
     const val MODE_FOR_ALBUM = "mode_for_album"
 
