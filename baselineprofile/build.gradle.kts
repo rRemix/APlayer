@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
+// Android Studio also sets this plugin flag when targeting a selected device.
+val useConnected = providers.gradleProperty("androidx.baselineprofile.forceonlyconnecteddevices").isPresent
+
 android {
     namespace = "remix.myplayer.baselineprofile"
     compileSdk = 36
@@ -17,9 +20,18 @@ android {
         targetSdk = 36
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["seedProfileMedia"] = (!useConnected).toString()
     }
 
     targetProjectPath = ":app"
+
+    testOptions.managedDevices.localDevices {
+        create("pixel6Api34") {
+            device = "Pixel 6"
+            sdkVersion = 34
+            systemImageSource = "aosp"
+        }
+    }
 
     flavorDimensions += "distribution"
     productFlavors {
@@ -29,14 +41,13 @@ android {
     }
 }
 
-// This is the configuration block for the Baseline Profile plugin.
-// You can specify to run the generators on a managed devices or connected devices.
 baselineProfile {
-//  managedDevices += "pixel6Api34"
-    useConnectedDevices = true
+    managedDevices += "pixel6Api34"
+    useConnectedDevices = false
 }
 
 dependencies {
+    implementation(project(":taglib"))
     implementation(libs.androidx.junit)
     implementation(libs.androidx.espresso.core)
     implementation(libs.androidx.uiautomator)

@@ -11,69 +11,93 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import org.junit.After
+import org.junit.Before
+import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
 
 /**
- * This test class generates a basic startup baseline profile for the target package.
- *
- * We recommend you start with this but add important user flows to the profile to improve their performance.
- * Refer to the [baseline profile documentation](https://d.android.com/topic/performance/baselineprofiles)
- * for more information.
- *
- * You can run the generator with the "Generate Baseline Profile" run configuration in Android Studio or
- * the equivalent `generateBaselineProfile` gradle task:
+ * Generate normal and Google release profiles on a Gradle-managed Pixel 6:
  * ```
- * ./gradlew :app:generateReleaseBaselineProfile
+ * ./gradlew :app:generateNormalReleaseBaselineProfile :app:generateGoogleReleaseBaselineProfile
  * ```
- * The run configuration runs the Gradle task and applies filtering to run only the generators.
- *
- * Check [documentation](https://d.android.com/topic/performance/benchmarking/macrobenchmark-instrumentation-args)
- * for more information about available instrumentation arguments.
- *
- * After you run the generator, you can verify the improvements running the [StartupBenchmarks] benchmark.
- *
- * When using this class to generate a baseline profile, only API 33+ or rooted API 28+ are supported.
- *
- * The minimum required version of androidx.benchmark to generate a baseline profile is 1.2.0.
- **/
+ * Append `-Pandroidx.baselineprofile.forceonlyconnecteddevices` to use connected devices
+ * with their existing local songs. Use [StartupBenchmarks] on a physical device for timings.
+ */
 @RunWith(AndroidJUnit4::class)
 @LargeTest
+@FixMethodOrder(MethodSorters.NAME_ASCENDING) // Capture startup before playback persists a queue.
 class BaselineProfileGenerator {
 
   @get:Rule
   val rule = BaselineProfileRule()
 
-  @Test
-  fun generate() {
-    // The application id for the running build variant is read from the instrumentation arguments.
-    val pkg = InstrumentationRegistry.getArguments().getString("targetAppId")
-      ?: throw Exception("targetAppId not passed as instrumentation runner arg")
-    rule.collect(
-      packageName = pkg,
+  private val media = ProfileMedia()
+  private val targetAppId = checkNotNull(InstrumentationRegistry.getArguments().getString("targetAppId")) {
+    "Missing targetAppId instrumentation argument"
+  }
 
-      // See: https://d.android.com/topic/performance/baselineprofiles/dex-layout-optimizations
-      includeInStartupProfile = true
+  @Before
+  fun prepareMedia() {
+    if (InstrumentationRegistry.getArguments().getString("seedProfileMedia").toBoolean() &&
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Build.HARDWARE == "ranchu"
     ) {
-      // This block defines the app's critical user journey. Here we are interested in
-      // optimizing for app startup. But you can also navigate and scroll through your most important UI.
+      media.insertTracks()
+    }
+  }
 
-      // Start default activity for your app
-      grantPermissions(pkg)
-      pressHome()
-      startActivityAndWait()
+  @After
+  fun cleanUpMedia() = media.clear()
 
-      waitForHomeContent()
+  @Test
+  fun appStartup() {
+    rule.collect(packageName = targetAppId, includeInStartupProfile = true) {
+      launchToHome()
+    }
+  }
+
+  @Test
+  fun libraryAndPlayback() {
+    rule.collect(packageName = targetAppId, includeInStartupProfile = false) {
+      val firstTrack = launchToHome()
+      if (firstTrack != null) {
+        // Give network lookups time while browsing, without depending on their results.
+        firstTrack.click()
+        device.waitForIdle()
+      }
       scrollSongScreen()
       openAlbumScreen()
       scrollAlbumScreen()
-      openPlayingPanel()
+      openPlayingPanel(startPlayback = !media.seeded)
       playNextThenDelay()
       if (device.displayHeight > device.displayWidth) {
         swipeToPlayingLyric()
+        if (media.seeded) {
+          check(device.wait(Until.hasObject(By.text(LYRIC_MARKER)), DEFAULT_WAIT)) {
+            "The embedded lyrics did not appear after switching tracks"
+          }
+        }
       }
       device.waitForIdle()
+    }
+  }
+
+  private fun MacrobenchmarkScope.launchToHome(): UiObject2? {
+    grantPermissions(targetAppId)
+    pressHome()
+    startActivityAndWait()
+    waitForObject("BottomBar")
+    waitForObject("PlayPause")
+    device.waitForIdle()
+    if (!media.seeded) return null
+
+    // Wait for actual library content, not just the player controls.
+    val first = By.text(profileTracks.first().title).hasAncestor(By.scrollable(true))
+    return checkNotNull(device.wait(Until.findObject(first), DEFAULT_WAIT)) {
+      "Missing first profile track in the song list"
     }
   }
 }
@@ -81,12 +105,6 @@ class BaselineProfileGenerator {
 private const val DEFAULT_WAIT = 5_000L
 private const val SWIPE_STEPS = 20
 private const val NEXT_TO_LYRIC_DELAY_MS = 1_000L
-
-private fun MacrobenchmarkScope.waitForHomeContent() {
-  waitForObject("BottomBar")
-  waitForObject("PlayPause")
-  device.waitForIdle()
-}
 
 private fun MacrobenchmarkScope.scrollSongScreen() {
   val width = device.displayWidth / 2
@@ -96,9 +114,11 @@ private fun MacrobenchmarkScope.scrollSongScreen() {
   device.waitForIdle()
 }
 
-private fun MacrobenchmarkScope.openPlayingPanel() {
-  waitForObject("PlayPause").click()
-  device.waitForIdle()
+private fun MacrobenchmarkScope.openPlayingPanel(startPlayback: Boolean) {
+  if (startPlayback) {
+    waitForObject("PlayPause").click()
+    device.waitForIdle()
+  }
 
   waitForObject("BottomBar").click()
   check(device.wait(Until.hasObject(By.desc("PlayingBack")), DEFAULT_WAIT)) {
