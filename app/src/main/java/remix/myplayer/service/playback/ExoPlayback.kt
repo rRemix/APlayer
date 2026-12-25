@@ -37,6 +37,7 @@ import remix.myplayer.util.Constants.MB
 import remix.myplayer.util.ext.checkMainThread
 import timber.log.Timber
 import java.io.File
+import kotlin.random.Random
 
 @OptIn(UnstableApi::class)
 class ExoPlayback(
@@ -145,6 +146,13 @@ class ExoPlayback(
         ) {
           if (reason == Player.DISCONTINUITY_REASON_SEEK) {
             callback?.onPositionChange()
+          }
+          // 随机模式下播完一轮回到开头时重新洗牌，避免每轮顺序相同
+          if (shuffleModeEnabled && mediaItemCount > 1 &&
+            oldPosition.mediaItemIndex == shuffleOrder.lastIndex &&
+            newPosition.mediaItemIndex == shuffleOrder.firstIndex
+          ) {
+            reshuffle(newPosition.mediaItemIndex)
           }
         }
 
@@ -300,9 +308,9 @@ class ExoPlayback(
         player.repeatMode = if (listLoop) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
         // Media3 会在关闭随机模式后保留原 ShuffleOrder，重新进入时需要主动洗牌。
         if (!player.shuffleModeEnabled) {
-          player.shuffleOrder = ShuffleOrder.DefaultShuffleOrder(player.mediaItemCount)
+          player.shuffleModeEnabled = true
+          reshuffle(player.currentMediaItemIndex)
         }
-        player.shuffleModeEnabled = true
       }
 
       else -> {
@@ -366,8 +374,22 @@ class ExoPlayback(
 
   override fun skipTo(index: Int) {
     checkMainThread()
+    // 随机模式下手动选歌时以该歌为起点重新洗牌，保证其余歌曲都能在本轮播放到
+    reshuffle(index)
     player.seekTo(index, C.TIME_UNSET)
     ensurePrepared()
+  }
+
+  /** 重新生成随机顺序，[startIndex] 固定为第一首 */
+  private fun reshuffle(startIndex: Int) {
+    val count = player.mediaItemCount
+    if (!player.shuffleModeEnabled || count == 0) return
+    val start = startIndex.coerceIn(0, count - 1)
+    val rest = (0 until count).filter { it != start }.shuffled()
+    player.shuffleOrder = ShuffleOrder.DefaultShuffleOrder(
+      (listOf(start) + rest).toIntArray(),
+      Random.nextLong()
+    )
   }
 
   private fun ensurePrepared() {

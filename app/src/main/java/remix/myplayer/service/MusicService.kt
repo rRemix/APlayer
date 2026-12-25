@@ -22,6 +22,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import dagger.hilt.android.AndroidEntryPoint
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -868,10 +869,16 @@ class MusicService : BaseService(),
       playback.setPlaylist(newQueue)
       savePlayQueue(newQueue)
     }
-    if (shuffle) {
+    // 随机播放全部：从随机一首开始，并由 playAt 重新洗牌
+    val command = if (shuffle) {
       playModel = MODE_SHUFFLE
+      Intent(intent)
+        .putExtra(EXTRA_COMMAND, Command.PLAY_AT)
+        .putExtra(EXTRA_POSITION, Random.nextInt(newQueue.size))
+    } else {
+      intent
     }
-    handleCommand(intent, throttleChecked = true)
+    handleCommand(command, throttleChecked = true)
 
     if (equals) {
       return
