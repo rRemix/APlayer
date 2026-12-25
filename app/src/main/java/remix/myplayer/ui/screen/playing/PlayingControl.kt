@@ -1,7 +1,6 @@
 package remix.myplayer.ui.screen.playing
 
 import android.content.Intent
-import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,16 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.palette.graphics.Palette
 import remix.myplayer.R
@@ -60,7 +56,7 @@ import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.ui.widget.common.TextPrimary
 import remix.myplayer.ui.widget.common.TextSecondary
-import remix.myplayer.ui.widget.playpause.PlayPauseView
+import remix.myplayer.ui.widget.playpause.PlayPauseButton
 import remix.myplayer.util.MusicUtil.makeCmdIntent
 import remix.myplayer.util.Util
 import remix.myplayer.util.Util.sendLocalBroadcast
@@ -146,21 +142,10 @@ internal fun PlayingControl(
       },
       buttonSize = buttonSize
     ) {
-      val size = with(LocalDensity.current) { playPauseSize.roundToPx() }
-      AndroidView(
-        factory = {
-          PlayPauseView(it).apply {
-            setBackgroundColor(Color.Transparent.toArgb())
-            layoutParams = ViewGroup.LayoutParams(size, size)
-          }
-        },
-        update = {
-          it.setBackgroundColor(swatch.rgb)
-          if (it.layoutParams.width != size || it.layoutParams.height != size) {
-            it.layoutParams = ViewGroup.LayoutParams(size, size)
-          }
-          it.updateState(playbackUiState.isPlaying, true)
-        }
+      PlayPauseButton(
+        showPause = playbackUiState.isPlaying,
+        backgroundColor = swatchColor,
+        modifier = Modifier.size(playPauseSize)
       )
     }
 
