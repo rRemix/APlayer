@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +39,7 @@ import remix.myplayer.service.MusicService.Companion.EXTRA_COMMAND
 import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.ui.widget.common.TextPrimary
 import remix.myplayer.ui.widget.common.TextSecondary
+import remix.myplayer.ui.widget.common.titleMarquee
 import remix.myplayer.ui.widget.library.CoverImage
 import remix.myplayer.util.Util
 import remix.myplayer.util.ext.clickableWithoutRipple
@@ -122,7 +124,13 @@ fun BottomBar(modifier: Modifier = Modifier, vm: PlaybackViewModel = playbackVie
         .fillMaxHeight()
         .padding(horizontal = 8.dp)
     ) {
-      TextPrimary(playbackState.song.title, fontSize = 16.sp)
+      key(playbackState.song.songIdentity, playbackState.song.title) {
+        TextPrimary(
+          playbackState.song.title,
+          modifier = Modifier.titleMarquee(),
+          fontSize = 16.sp
+        )
+      }
       Spacer(modifier = Modifier.height(2.dp))
       TextSecondary(text = playbackState.song.artist, fontSize = 14.sp)
     }

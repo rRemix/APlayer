@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +40,7 @@ import remix.myplayer.ui.nav.artistDetailRoute
 import remix.myplayer.ui.nav.openSongLibraryDetail
 import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.ui.theme.popupButton
+import remix.myplayer.ui.widget.common.titleMarquee
 import remix.myplayer.util.ext.clickWithRipple
 
 @Composable
@@ -95,13 +98,23 @@ internal fun PlayingTopBar(song: Song, swatch: Palette.Swatch) {
         appendDetail(album, "album", song.albumDetailRoute())
       }
 
+      key(song.songIdentity, title) {
+        Text(
+          title.ifEmpty { stringResource(R.string.unknown_song) },
+          modifier = Modifier.titleMarquee(),
+          color = titleColor,
+          fontSize = 16.sp,
+          maxLines = 1
+        )
+      }
       Text(
-        title.ifEmpty { stringResource(R.string.unknown_song) },
-        color = titleColor,
-        fontSize = 16.sp,
-        maxLines = 1
+        detail,
+        color = bodyColor,
+        fontSize = 14.sp,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center
       )
-      Text(detail, color = bodyColor, fontSize = 14.sp, maxLines = 1, textAlign = TextAlign.Center)
     }
 
     var expanded by remember { mutableStateOf(false) }
