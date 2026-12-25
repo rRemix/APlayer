@@ -62,7 +62,7 @@ fun SongScreen(scrollToCurrentEvent: SharedFlow<Unit>? = null) {
     sectionText = { index ->
       SectionIndexer.songSection(songs.getOrNull(index), settings.library.songSortOrder)
     },
-    header = { SongListHeader(songs) }
+    header = { SongListHeader(songs, followLibrary = true) }
   ) { columns ->
     itemsIndexed(songs, key = { _, song -> song.getKey() }) { pos, song ->
       val selected = song.getKey() in selectedIds
@@ -74,6 +74,7 @@ fun SongScreen(scrollToCurrentEvent: SharedFlow<Unit>? = null) {
           songs.isNotEmpty() -> setPlayQueue(
             songs, MusicUtil.makeCmdIntent(Command.PLAY_AT)
               .putExtra(MusicService.EXTRA_POSITION, pos)
+              .putExtra(MusicService.EXTRA_FOLLOW_LIBRARY, true)
           )
         }
       }

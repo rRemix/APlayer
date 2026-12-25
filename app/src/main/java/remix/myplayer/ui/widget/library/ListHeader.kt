@@ -20,6 +20,7 @@ import remix.myplayer.R
 import remix.myplayer.data.model.audio.APlayerModel
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.service.Command
+import remix.myplayer.service.MusicService
 import remix.myplayer.service.MusicServiceRemote.setPlayQueue
 import remix.myplayer.ui.nav.MessageNotifier
 import remix.myplayer.ui.theme.LocalTheme
@@ -27,7 +28,7 @@ import remix.myplayer.util.MusicUtil
 import remix.myplayer.util.ext.clickableWithoutRipple
 
 @Composable
-fun SongListHeader(songs: List<Song>, source: APlayerModel? = null) {
+fun SongListHeader(songs: List<Song>, source: APlayerModel? = null, followLibrary: Boolean = false) {
   if (songs.isEmpty()) {
     return
   }
@@ -41,7 +42,12 @@ fun SongListHeader(songs: List<Song>, source: APlayerModel? = null) {
           MessageNotifier.show(R.string.no_song)
           return@clickableWithoutRipple
         }
-        setPlayQueue(songs, MusicUtil.makeCmdIntent(Command.SKIP_TO_NEXT, true), source)
+        setPlayQueue(
+          songs,
+          MusicUtil.makeCmdIntent(Command.SKIP_TO_NEXT, true)
+            .putExtra(MusicService.EXTRA_FOLLOW_LIBRARY, followLibrary),
+          source
+        )
       },
     verticalAlignment = Alignment.CenterVertically
   ) {

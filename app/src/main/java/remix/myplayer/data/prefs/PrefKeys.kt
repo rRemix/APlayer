@@ -101,6 +101,9 @@ object PrefKeys {
     /** 列表是否循环 */
     const val LIST_LOOP = "list_loop"
 
+    /** 播放队列跟随媒体库的范围（全部歌曲或文件夹），媒体库新增的歌曲会追加到队列 */
+    const val FOLLOW_SCOPE = "follow_scope"
+
     /** 搜索结果点击后的播放行为 */
     const val SEARCH_PLAYBACK_ACTION = "search_playback_action"
 

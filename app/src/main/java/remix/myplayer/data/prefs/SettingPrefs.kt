@@ -176,6 +176,7 @@ class SettingPrefs @Inject constructor(
   val speedValue get() = speed.toFloat()
   var playModel by PrefsDelegate(sp, PrefKeys.Setting.PLAY_MODEL, MODE_LOOP)
   var listLoop by PrefsDelegate(sp, PrefKeys.Setting.LIST_LOOP, true)
+  var followScope by PrefsDelegate(sp, PrefKeys.Setting.FOLLOW_SCOPE, "")
   var searchPlaybackAction by PrefsDelegate(
     sp,
     PrefKeys.Setting.SEARCH_PLAYBACK_ACTION,

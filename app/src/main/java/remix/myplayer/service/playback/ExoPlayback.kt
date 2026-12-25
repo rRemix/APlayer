@@ -211,6 +211,23 @@ class ExoPlayback(
     }
   }
 
+  override fun appendSongs(songs: List<Song>) {
+    checkMainThread()
+    if (songs.isEmpty()) return
+    if (!player.shuffleModeEnabled) {
+      addSongs(songs)
+      return
+    }
+    // Media3 默认会把新歌随机插到已播部分，这里保证新歌都排在当前歌曲之后
+    val shuffled = buildShuffledIndices(player.shuffleOrder, player.mediaItemCount)
+    val current = player.currentMediaItemIndex
+    addSongs(songs)
+    player.shuffleOrder = ShuffleOrder.DefaultShuffleOrder(
+      shuffleOrderAfterAppend(shuffled, current, songs.size),
+      Random.nextLong()
+    )
+  }
+
   override fun addToNextSong(nextSong: Song): Boolean {
     checkMainThread()
     if (currentSong?.songIdentity == nextSong.songIdentity) {

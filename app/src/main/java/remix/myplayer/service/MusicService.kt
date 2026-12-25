@@ -73,6 +73,10 @@ import remix.myplayer.service.playback.Playback
 import remix.myplayer.service.playback.ReplayGainController
 import remix.myplayer.service.playback.PlaybackFavoriteState
 import remix.myplayer.service.playback.ProgressManager
+import remix.myplayer.service.playback.FOLLOW_ALL
+import remix.myplayer.service.playback.followScopeOf
+import remix.myplayer.service.playback.newLibrarySongs
+import remix.myplayer.service.playback.excludingSongs
 import remix.myplayer.ui.activity.LockScreenActivity
 import remix.myplayer.ui.activity.base.BaseMusicActivity
 import remix.myplayer.ui.activity.base.BaseMusicActivity.Companion.EXTRA_PERMISSION
@@ -519,6 +523,23 @@ class MusicService : BaseService(),
         handleMetaChange()
       }
     }
+
+    launch {
+      // 首个有效快照只作为基准。
+      var previous: List<Song>? = null
+      mediaStoreLibrary.snapshots.collect { snapshot ->
+        val old = previous
+        previous = if (snapshot.revision == 0L) null else snapshot.songs
+        val scope = settingPrefs.followScope
+        if (old == null || scope.isEmpty() || playback.itemCount == 0) return@collect
+
+        val added = withContext(Dispatchers.Default) {
+          newLibrarySongs(old, snapshot.songs, scope)
+        }
+        // 计算期间用户可能切换了来源或编辑了队列。
+        if (added.isNotEmpty() && settingPrefs.followScope == scope) appendToQueue(added)
+      }
+    }
   }
 
   /**
@@ -821,6 +842,7 @@ class MusicService : BaseService(),
       onContinue = { start(false) },
       onRestore = { songs, index, positionMs ->
         progressManager.switchSource(this, playback, model)
+        setFollowScope(followScopeOf(allSongs = false, source = model))
         playback.setPlaylist(songs, index, positionMs)
         playback.setMode(playModel, settingPrefs.listLoop)
         savePlayQueue(songs)
@@ -862,6 +884,7 @@ class MusicService : BaseService(),
     // 提前完成节流判断，避免命令被忽略后来源/队列已被改动。
     if (!acceptCommand(intent.getIntExtra(EXTRA_COMMAND, -1))) return
     progressManager.switchSource(this, playback, source)
+    setFollowScope(followScopeOf(intent.getBooleanExtra(EXTRA_FOLLOW_LIBRARY, false), source))
 
     //设置的播放队列相等
     val equals = newQueue == playback.getPlaylist()
@@ -884,6 +907,24 @@ class MusicService : BaseService(),
       return
     }
     updateMediaSessionQueue()
+  }
+
+  /** 仅在值变化时写入，避免每次播放都同步写磁盘 */
+  private fun setFollowScope(scope: String) {
+    if (settingPrefs.followScope != scope) settingPrefs.followScope = scope
+  }
+
+  /** 追加媒体库新歌曲到队尾并保存，不影响当前播放状态 */
+  private fun appendToQueue(songs: List<Song>) {
+    if (playback.itemCount == 0) return
+    val queue = playback.getPlaylist()
+    val added = songs.excludingSongs(queue)
+    if (added.isEmpty()) return
+    Timber.v("appendToQueue: ${added.size}")
+    playback.appendSongs(added)
+    savePlayQueue(queue + added)
+    updateMediaSessionQueue()
+    pushPlaybackUiState()
   }
 
   /** Persist queue mutations in their main-thread order so an older save cannot restore removed entries. */
@@ -935,8 +976,7 @@ class MusicService : BaseService(),
    */
   fun insertToQueue(songs: List<Song>): Int {
     progressManager.cancelResume()
-    val queuedIds = playback.getPlaylist().mapTo(HashSet()) { it.songIdentity }
-    val newSongs = songs.filter { queuedIds.add(it.songIdentity) }
+    val newSongs = songs.excludingSongs(playback.getPlaylist())
     if (newSongs.isEmpty()) return 0
 
     playback.addSongs(newSongs)
@@ -1564,6 +1604,10 @@ class MusicService : BaseService(),
         playback.itemCount == 0
       }) return
 
+    if (!hasSavedQueue) {
+      setFollowScope(FOLLOW_ALL)
+    }
+
     if (queue.isNotEmpty()) {
       playback.setPlaylist(
         queue,
@@ -1676,6 +1720,7 @@ class MusicService : BaseService(),
 
     const val EXTRA_COMMAND = "command"
     const val EXTRA_SHUFFLE = "shuffle"
+    const val EXTRA_FOLLOW_LIBRARY = "follow_library"
     const val EXTRA_PROGRESS = "progress"
     const val ACTION_APPWIDGET_OPERATE = "$APLAYER_PACKAGE_NAME.appwidget.operate"
     const val ACTION_SHORTCUT_SHUFFLE = "$APLAYER_PACKAGE_NAME.shortcut.shuffle"

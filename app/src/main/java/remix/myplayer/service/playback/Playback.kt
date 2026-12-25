@@ -39,6 +39,9 @@ interface Playback {
   /** 添加歌曲 (index = -1 表示添加到末尾) */
   fun addSongs(songs: List<Song>, index: Int = -1)
 
+  /** 追加歌曲到队尾，随机模式下保证新歌排在当前歌曲之后 */
+  fun appendSongs(songs: List<Song>)
+
   /** 添加到下一首播放*/
   fun addToNextSong(nextSong: Song): Boolean
 
