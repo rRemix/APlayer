@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.core.text.HtmlCompat
 import remix.myplayer.util.EncodingDetect
 import timber.log.Timber
+import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import kotlin.math.roundToLong
 
@@ -101,8 +102,19 @@ object LrcParser {
     return PerWordLyricLine(time, words)
   }
 
+  /**
+   * 是否为合法的 UTF-8。没有非 ASCII 字节时返回 false，因为可能是 ISO-2022-JP 等 7 位编码
+   */
+  private fun isUtf8(data: ByteArray): Boolean =
+    data.any { it < 0 } &&
+        runCatching { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(data)) }.isSuccess
+
   fun parse(data: ByteArray): ArrayList<LyricLine> {
-    val encoding = runCatching { EncodingDetect.getJavaEncode(data) }.getOrDefault("UTF-8")
+    val encoding = if (isUtf8(data)) {
+      "UTF-8"
+    } else {
+      runCatching { EncodingDetect.getJavaEncode(data) }.getOrDefault("UTF-8")
+    }
     val content = runCatching { String(data, Charset.forName(encoding)) }
       .getOrElse {
         Timber.tag(TAG).w(it, "Failed to decode lyrics with detected encoding: $encoding")
@@ -115,7 +127,8 @@ object LrcParser {
     val lines = ArrayList<LyricLine>()
     var offset = 0L
 
-    data.lines().forEach {
+    // 去掉 BOM，否则第一行不是以 [ 开头，会被忽略
+    data.removePrefix("\uFEFF").lines().forEach {
       if (it.isBlank()) {
         return@forEach
       }
