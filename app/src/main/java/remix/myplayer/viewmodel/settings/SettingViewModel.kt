@@ -151,6 +151,7 @@ class SettingViewModel @Inject constructor(
     lyric = LyricSettings(
       desktopLyricEnabled = lyricPrefs.desktopLyricEnabled,
       statusBarLyricEnabled = lyricPrefs.statusBarLyricEnabled,
+      bluetoothLyricEnabled = lyricPrefs.bluetoothLyricEnabled,
       translationEnabled = lyricPrefs.translationEnabled,
       fontScale = lyricPrefs.fontScale,
       generalLyricOrder = lyricPrefs.generalLyricOrderList
@@ -454,6 +455,11 @@ class SettingViewModel @Inject constructor(
   fun setStatusBarLyricEnabled(enabled: Boolean) {
     lyricManager.isStatusBarLyricEnabled = enabled
     _settingsState.update { it.copy(lyric = it.lyric.copy(statusBarLyricEnabled = enabled)) }
+  }
+
+  fun setBluetoothLyricEnabled(enabled: Boolean) {
+    lyricManager.isBluetoothLyricEnabled = enabled
+    _settingsState.update { it.copy(lyric = it.lyric.copy(bluetoothLyricEnabled = enabled)) }
   }
 
   fun setLyricTranslationEnabled(enabled: Boolean) {

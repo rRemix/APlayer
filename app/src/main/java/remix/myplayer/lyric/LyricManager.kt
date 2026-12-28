@@ -33,6 +33,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -66,49 +68,28 @@ class LyricManager @Inject constructor(
   private val themeController: ThemeController,
   val desktopLyricPrefs: DesktopLyricPrefs,
   val lyricPrefs: LyricPrefs,
-  val lyricSearcher: LyricSearcher
+  val lyricSearcher: LyricSearcher,
+  private val bluetoothLyricController: BluetoothLyricController
 ) : CoroutineScope by CoroutineScope(Dispatchers.IO + SupervisorJob()) {
 
-  private val CHECK_FOREGROUND_INTERVAL = 500.milliseconds
+  private val mainScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
   private var foregroundCheckJob: Job? = null
   private val windowManager by lazy {
     context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
   }
 
-  init {
-    launch(Dispatchers.Main) {
-      updateForegroundCheck()
-    }
-    launch(Dispatchers.Main) {
-      MusicStateSource.progressState.collect {
-        updateProgress()
-      }
-    }
-    launch(Dispatchers.Main) {
-      currentNextLyricsLine.collect { line ->
-        _desktopUiState.value = _desktopUiState.value.copy(currentLyricLine = line)
-        currentLyricsLine = line.currentLine?.content ?: ""
-      }
-    }
-    launch(Dispatchers.Main) {
-      var lastSong: Song? = null
-      MusicStateSource.playbackUiState.collect { state ->
-        if (isPlaying != state.isPlaying) {
-          isPlaying = state.isPlaying
-        }
-        if (state.song != lastSong) {
-          lastSong = state.song
-          updateLyrics(state.song, null)
-        }
-      }
-    }
-  }
+  val shouldSendBluetoothLyric: Boolean
+    get() = bluetoothLyricController.shouldSend
 
   private var desktopLyricView: ComposeView? = null
   private var overlayOwner: OverlayLifeCycleOwner? = null
 
   private val _currentNextLyricsLine = MutableStateFlow(CurrentNextLyricsLine.SEARCHING)
   val currentNextLyricsLine = _currentNextLyricsLine.asStateFlow()
+
+  private val _wholeLyric = MutableStateFlow<String?>(null)
+  val wholeLyric: String?
+    get() = _wholeLyric.value
 
   private val _desktopUiState = MutableStateFlow(
     DesktopLyricUiState(
@@ -133,6 +114,7 @@ class LyricManager @Inject constructor(
         ensureDesktopLyric()
       }
     }
+
   @Volatile
   var isScreenOn: Boolean =
     (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
@@ -186,6 +168,61 @@ class LyricManager @Inject constructor(
       lyricPrefs.statusBarLyricEnabled = value
       updateStatusBarLyric()
     }
+
+  val activeBluetoothLyric: String?
+    get() = bluetoothLyricController.activeLyric(_currentNextLyricsLine.value.currentLine, isPlaying)
+
+  var isBluetoothLyricEnabled: Boolean
+    get() = bluetoothLyricController.isEnabled
+    @UiThread set(value) {
+      bluetoothLyricController.isEnabled = value
+    }
+
+  init {
+    mainScope.launch {
+      updateForegroundCheck()
+    }
+    observeProgress()
+    observeLyricLine()
+    observePlayback()
+    bluetoothLyricController.start(mainScope, currentNextLyricsLine, _wholeLyric) {
+      updateProgress()
+    }
+  }
+
+  private fun observeProgress() {
+    MusicStateSource.progressState
+      .onEach { updateProgress() }
+      .launchIn(mainScope)
+  }
+
+  private fun observeLyricLine() {
+    currentNextLyricsLine
+      .onEach { line ->
+        _desktopUiState.value = _desktopUiState.value.copy(currentLyricLine = line)
+        currentLyricsLine = line.currentLine?.content ?: ""
+      }
+      .launchIn(mainScope)
+  }
+
+  private fun observePlayback() {
+    var lastSong: Song? = null
+    MusicStateSource.playbackUiState
+      .onEach { state ->
+        if (isPlaying != state.isPlaying) {
+          isPlaying = state.isPlaying
+        }
+        if (state.song != lastSong) {
+          lastSong = state.song
+          _wholeLyric.value = null
+          if (!state.song.valid()) {
+            _currentNextLyricsLine.value = CurrentNextLyricsLine(null, null, null)
+          }
+          updateLyrics(state.song, null)
+        }
+      }
+      .launchIn(mainScope)
+  }
 
   var isTranslationEnabled: Boolean
     get() = lyricPrefs.translationEnabled
@@ -416,11 +453,13 @@ class LyricManager @Inject constructor(
   var offset: Long = 0
     @UiThread set(value) {
       field = value
+      _wholeLyric.value = formatWholeLrc(lyrics, value)
       launch(Dispatchers.IO) {
         updateProgress()
         lyricSearcher.saveOffset(MusicStateSource.currentPlaybackUiState.song, value)
       }
     }
+
   // For status bar lyrics
   private var currentLyricsLine: String = ""
     set(value) {
@@ -449,7 +488,7 @@ class LyricManager @Inject constructor(
   private var updateLyricsJob: Job? = null
 
   private fun updateProgress() {
-    if (!isScreenOn) return
+    if (!isScreenOn && !shouldSendBluetoothLyric) return
     if (!updateMutex.tryLock()) {
       // 还没拿到歌词或者当前有别的线程在更新
       return
@@ -472,11 +511,14 @@ class LyricManager @Inject constructor(
     updateLyricsJob = launch(Dispatchers.IO) {
       updateMutex.withLock {
         lyrics = null
+        _wholeLyric.value = null
         _currentNextLyricsLine.value = CurrentNextLyricsLine.SEARCHING
         val s = lyricSearcher.getLyricsAndOffset(song, provider)
         ensureActive()
-        lyrics = LrcParser.mergeTranslations(s.first, lyricPrefs.translationEnabled)
+        val merged = LrcParser.mergeTranslations(s.first, lyricPrefs.translationEnabled)
+        lyrics = merged
         offset = s.second
+        _wholeLyric.value = formatWholeLrc(merged, s.second)
       }
       updateProgress()
     }
@@ -498,6 +540,8 @@ class LyricManager @Inject constructor(
   companion object {
 
     private const val TAG = "LyricsManager"
+
+    private val CHECK_FOREGROUND_INTERVAL = 500.milliseconds
 
     /**
      * 计算当前行的播放进度：普通歌词返回 0~1，逐字歌词返回 0~words.size

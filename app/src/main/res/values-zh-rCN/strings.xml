@@ -190,6 +190,8 @@
   <string name="closed_desktop_lrc">已关闭桌面歌词</string>
   <string name="opened_desktop_lrc">已开启桌面歌词</string>
   <string name="statusbar_lrc">状态栏歌词</string>
+  <string name="bluetooth_lyric_title">车载蓝牙歌词</string>
+  <string name="bluetooth_lyric_tip">开启后请注意安全驾驶</string>
   <string name="lyric_translation_title">歌词翻译</string>
   <string name="lyric_translation_tip">当歌词源提供翻译时显示译文</string>
   <string name="ignore_lrc">忽略歌词</string>

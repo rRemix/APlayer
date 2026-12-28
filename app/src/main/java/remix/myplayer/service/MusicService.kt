@@ -92,6 +92,7 @@ import remix.myplayer.util.ext.getPendingIntentFlag
 import remix.myplayer.util.ext.tryLaunch
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Created by Remix on 2015/12/1.
@@ -401,7 +402,9 @@ class MusicService : BaseService(),
             mediaSession,
             playback,
             settingPrefs.lockScreen,
-            lyricManager.isDesktopLyricLocked
+            lyricManager.isDesktopLyricLocked,
+            lyricManager::activeBluetoothLyric,
+            lyricManager::wholeLyric
           )
         }
       }
@@ -1129,10 +1132,11 @@ class MusicService : BaseService(),
   }
 
   /**
-   * 亮屏且正在播放时定时推送界面进度
+   * 亮屏或开启车载蓝牙歌词且正在播放时定时推送进度
    */
   private fun updateProgressTicker() {
-    if (!isActive || !screenOn || !::playback.isInitialized || !isPlaying) {
+    val needBackgroundTick = lyricManager.shouldSendBluetoothLyric
+    if (!isActive || (!screenOn && !needBackgroundTick) || !::playback.isInitialized || !isPlaying) {
       progressTickerJob?.cancel()
       progressTickerJob = null
       return
@@ -1141,7 +1145,7 @@ class MusicService : BaseService(),
     progressTickerJob = launch {
       while (isActive) {
         pushProgressUiState()
-        delay(100)
+        delay((if (screenOn) 100 else 300).milliseconds)
       }
     }
   }
@@ -1363,7 +1367,9 @@ class MusicService : BaseService(),
       mediaSession,
       playback,
       settingPrefs.lockScreen,
-      lyricManager.isDesktopLyricLocked
+      lyricManager.isDesktopLyricLocked,
+      lyricManager::activeBluetoothLyric,
+      lyricManager::wholeLyric
     )
     if (screenOn) {
       progressManager.start(this) { playback }
@@ -1383,6 +1389,24 @@ class MusicService : BaseService(),
 
   fun clearStatusBarLyricNotification() {
     notify.clearStatusBarLyricNotification()
+  }
+
+  fun updateBluetoothLyric() {
+    if (stop || alreadyUnInit || !::mediaSession.isInitialized || !::playback.isInitialized) {
+      return
+    }
+    mediaSessionUpdater.updateBluetoothLyric(
+      this,
+      mediaSession,
+      playback,
+      settingPrefs.lockScreen,
+      lyricManager::activeBluetoothLyric,
+      lyricManager::wholeLyric
+    )
+  }
+
+  fun onBluetoothLyricSettingChanged() {
+    updateProgressTicker()
   }
 
   /**

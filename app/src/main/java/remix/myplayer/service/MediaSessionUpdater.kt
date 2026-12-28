@@ -33,6 +33,8 @@ class MediaSessionUpdater @Inject constructor(
   private var defaultCover: Pair<Int, Bitmap?>? = null
   private var copiedBitmapSource: Bitmap? = null
   private var copiedBitmap: Bitmap? = null
+  private var bluetoothLyricProvider: () -> String? = { null }
+  private var wholeLyricProvider: () -> String? = { null }
 
   fun clear(mediaSession: MediaSessionCompat) {
     checkMainThread()
@@ -41,6 +43,8 @@ class MediaSessionUpdater @Inject constructor(
     defaultCover = null
     copiedBitmapSource = null
     copiedBitmap = null
+    bluetoothLyricProvider = { null }
+    wholeLyricProvider = { null }
     mediaSession.setMetadata(MediaMetadataCompat.Builder().build())
     mediaSession.setPlaybackState(
       PlaybackStateCompat.Builder().setState(PlaybackStateCompat.STATE_NONE, 0, 1f).build()
@@ -81,9 +85,13 @@ class MediaSessionUpdater @Inject constructor(
     mediaSession: MediaSessionCompat,
     playback: Playback,
     lockScreen: Int,
-    desktopLyricLocked: Boolean
+    desktopLyricLocked: Boolean,
+    bluetoothLyricProvider: () -> String? = { null },
+    wholeLyricProvider: () -> String? = { null }
   ) {
     checkMainThread()
+    this.bluetoothLyricProvider = bluetoothLyricProvider
+    this.wholeLyricProvider = wholeLyricProvider
     val currentSong = playback.currentSong ?: EMPTY_SONG
     if (currentSong == EMPTY_SONG) {
       clear(mediaSession)
@@ -99,33 +107,72 @@ class MediaSessionUpdater @Inject constructor(
       null
     }
 
-    fun publishMetadata() {
-      val song = playback.currentSong ?: return
-      val bitmap = loader?.bitmap ?: if (loader != null && !loader.isLoading) {
-        val placeholder =
-          if (themeController.appTheme.isLight) R.drawable.album_empty_bg_day else R.drawable.album_empty_bg_night
-        if (defaultCover?.first != placeholder) {
-          defaultCover = placeholder to BitmapFactory.decodeResource(context.resources, placeholder)
-        }
-        defaultCover?.second
-      } else null
-      val builder = MediaMetadataCompat.Builder()
-        .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, song.getKey())
-        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, song.album)
-        .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, song.artist)
-        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST, song.artist)
-        .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, song.duration)
-        .putLong(MediaMetadataCompat.METADATA_KEY_TRACK_NUMBER, (playback.currentIndex + 1).toLong())
-        .putString(MediaMetadataCompat.METADATA_KEY_TITLE, song.title)
-        .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, song.title)
-        .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, song.artist)
-        .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, playback.itemCount.toLong())
-        .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, copy(bitmap))
-      mediaSession.setMetadata(builder.build())
+    loader?.load(song = { playback.currentSong ?: EMPTY_SONG }) {
+      publishMetadata(context, mediaSession, playback, loader)
     }
-    loader?.load(song = { playback.currentSong ?: EMPTY_SONG }, onChanged = ::publishMetadata)
-    publishMetadata()
+    publishMetadata(context, mediaSession, playback, loader)
     updatePlaybackState(context, mediaSession, playback, desktopLyricLocked)
+  }
+
+  fun updateBluetoothLyric(
+    context: Context,
+    mediaSession: MediaSessionCompat,
+    playback: Playback,
+    lockScreen: Int,
+    bluetoothLyricProvider: () -> String? = { null },
+    wholeLyricProvider: () -> String? = { null }
+  ) {
+    checkMainThread()
+    this.bluetoothLyricProvider = bluetoothLyricProvider
+    this.wholeLyricProvider = wholeLyricProvider
+    val currentSong = playback.currentSong ?: EMPTY_SONG
+    if (currentSong == EMPTY_SONG) {
+      return
+    }
+
+    val shouldLoadAlbumArt =
+      lockScreen != LOCKSCREEN_CLOSE || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val loader = if (shouldLoadAlbumArt) coverLoader else null
+    publishMetadata(context, mediaSession, playback, loader)
+  }
+
+  private fun publishMetadata(
+    context: Context,
+    mediaSession: MediaSessionCompat,
+    playback: Playback,
+    loader: CoverLoader?
+  ) {
+    val song = playback.currentSong ?: return
+    if (song == EMPTY_SONG) {
+      return
+    }
+    val bitmap = loader?.bitmap ?: if (loader != null && !loader.isLoading) {
+      val placeholder =
+        if (themeController.appTheme.isLight) R.drawable.album_empty_bg_day else R.drawable.album_empty_bg_night
+      if (defaultCover?.first != placeholder) {
+        defaultCover = placeholder to BitmapFactory.decodeResource(context.resources, placeholder)
+      }
+      defaultCover?.second
+    } else null
+    val resolvedText = resolveMediaSessionText(song.title, song.artist, bluetoothLyricProvider())
+    val builder = MediaMetadataCompat.Builder()
+      .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, song.getKey())
+      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, song.album)
+      .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, resolvedText.artist)
+      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ARTIST, song.artist)
+      .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, song.duration)
+      .putLong(MediaMetadataCompat.METADATA_KEY_TRACK_NUMBER, (playback.currentIndex + 1).toLong())
+      .putString(MediaMetadataCompat.METADATA_KEY_TITLE, resolvedText.title)
+      .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, resolvedText.title)
+      .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, resolvedText.artist)
+      .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, playback.itemCount.toLong())
+      .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, copy(bitmap))
+      .putString(METADATA_KEY_UCAR_TITLE, song.title)
+      .putString(METADATA_KEY_UCAR_ARTIST, song.artist)
+    wholeLyricProvider()?.let { wholeLyric ->
+      builder.putString(METADATA_KEY_UCAR_LYRICS_WHOLE, wholeLyric)
+    }
+    mediaSession.setMetadata(builder.build())
   }
 
   fun updatePlaybackState(
@@ -171,6 +218,10 @@ class MediaSessionUpdater @Inject constructor(
   }
 
   private companion object {
+    private const val METADATA_KEY_UCAR_TITLE = "ucar.media.metadata.UCAR_TITLE"
+    private const val METADATA_KEY_UCAR_ARTIST = "ucar.media.metadata.UCAR_ARTIST"
+    private const val METADATA_KEY_UCAR_LYRICS_WHOLE = "ucar.media.metadata.LYRICS_WHOLE"
+
     private const val MEDIA_SESSION_ACTIONS = (PlaybackStateCompat.ACTION_PLAY
         or PlaybackStateCompat.ACTION_PAUSE
         or PlaybackStateCompat.ACTION_PLAY_PAUSE
@@ -178,5 +229,33 @@ class MediaSessionUpdater @Inject constructor(
         or PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
         or PlaybackStateCompat.ACTION_STOP
         or PlaybackStateCompat.ACTION_SEEK_TO)
+  }
+}
+
+internal data class ResolvedMediaSessionText(
+  val title: String,
+  val artist: String
+)
+
+internal fun resolveMediaSessionText(
+  songTitle: String,
+  songArtist: String,
+  bluetoothLyric: String?
+): ResolvedMediaSessionText {
+  val sanitizedLyric = bluetoothLyric
+    ?.replace('\r', ' ')
+    ?.replace('\n', ' ')
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+  return if (sanitizedLyric != null) {
+    val combinedArtist = listOf(songArtist.trim(), songTitle.trim())
+      .filter { it.isNotEmpty() }
+      .joinToString(" - ")
+    ResolvedMediaSessionText(
+      title = sanitizedLyric,
+      artist = combinedArtist.ifEmpty { songArtist }
+    )
+  } else {
+    ResolvedMediaSessionText(title = songTitle, artist = songArtist)
   }
 }

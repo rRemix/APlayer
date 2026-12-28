@@ -35,6 +35,7 @@ class LyricPrefs @Inject constructor(
 
   var desktopLyricEnabled by PrefsDelegate(sp, KEY_DESKTOP_LYRIC_ENABLED, false)
   var statusBarLyricEnabled by PrefsDelegate(sp, KEY_STATUS_BAR_LYRIC_ENABLED, false)
+  var bluetoothLyricEnabled by PrefsDelegate(sp, KEY_BLUETOOTH_LYRIC_ENABLED, false)
 
   var fontScale by PrefsDelegate(sp, KEY_LYRIC_FONT_SCALE, 1.0f)
 
@@ -67,6 +68,9 @@ class LyricPrefs @Inject constructor(
 
     // StatusBar
     const val KEY_STATUS_BAR_LYRIC_ENABLED: String = "status_bar_lyric_enabled"
+
+    // Bluetooth
+    const val KEY_BLUETOOTH_LYRIC_ENABLED: String = "bluetooth_lyric_enabled"
 
     // Desktop
     const val KEY_DESKTOP_LYRIC_ENABLED = "desktop_lyric_enabled"

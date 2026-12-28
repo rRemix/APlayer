@@ -190,6 +190,8 @@
   <string name="closed_desktop_lrc">已關閉浮動歌詞</string>
   <string name="opened_desktop_lrc">已開啟浮動歌詞</string>
   <string name="statusbar_lrc">狀態列歌詞</string>
+  <string name="bluetooth_lyric_title">車載藍牙歌詞</string>
+  <string name="bluetooth_lyric_tip">開啟後請注意安全駕駛</string>
   <string name="lyric_translation_title">歌詞翻譯</string>
   <string name="lyric_translation_tip">當歌詞來源提供翻譯時顯示譯文</string>
   <string name="ignore_lrc">忽略歌詞</string>

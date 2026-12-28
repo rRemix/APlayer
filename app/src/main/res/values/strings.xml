@@ -196,6 +196,8 @@
   <string name="closed_desktop_lrc">Desktop lyric is off</string>
   <string name="opened_desktop_lrc">Desktop lyric is on</string>
   <string name="statusbar_lrc">Statusbar Lyric</string>
+  <string name="bluetooth_lyric_title">Car Bluetooth lyrics</string>
+  <string name="bluetooth_lyric_tip">Please drive safely when enabled</string>
   <string name="lyric_translation_title">Lyric translation</string>
   <string name="lyric_translation_tip">Show translated lines when the lyric source provides them</string>
   <string name="ignore_lrc">Ignore lyric</string>
