@@ -81,6 +81,8 @@ android {
             "ja",
             "ja-rJP",
             "pl",
+            "pt",
+            "pt-rBR",
             "zh",
             "zh-rCN",
             "zh-rHK",
