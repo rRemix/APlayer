@@ -1,163 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="version">v1.2.7</string>
-    <string name="app_name">APlayer</string>
-
-    <string name="tab_song">曲</string>
-    <string name="tab_album">アルバム</string>
-    <string name="tab_artist">アーティスト</string>
-    <string name="tab_playlist">プレイリスト</string>
-    <string name="tab_folder">フォルダ</string>
-    <string name="tab_genre">流派</string>
-    <string name="tab_remote">リモート</string>
-
-    <string name="drawer_song">ライブラリ</string>
-    <string name="drawer_recently_add">最近の追加</string>
-    <string name="drawer_folder">フォルダ</string>
-    <string name="drawer_setting">設定</string>
-    <string name="drawer_history">再生履歴</string>
-
-    <string name="about">APlayerについて</string>
-    <string name="from_aplayer">APlayerから</string>
-    <string name="model_random">シャッフル</string>
-    <string name="model_repeat">リピート</string>
-    <string name="model_normal">ループ</string>
-    <string name="unknown_song">不明な曲</string>
-    <string name="unknown_artist">不明なアーティスト</string>
-    <string name="unknown_album">不明なアルバム</string>
-    <string name="eq_initial_failed">イコライザーの初期化失敗</string>
-    <string name="use_eq">イコライザーを使用</string>
-    <string name="plz_earphone">ヘッドフォンを差し込んでください</string>
-    <string name="back">戻る</string>
-    <string name="about_feedback_title">ご意見、フィードバック</string>
-    <string name="about_github_title">GitHub</string>
-    <string name="about_github_subtitle">ソースコードを見る</string>
-    <string name="about_release_title">リリース履歴</string>
-    <string name="about_release_subtitle">公開済みバージョンを確認</string>
-    <string name="about_feedback_subtitle">不具合報告と提案を送る</string>
-    <string name="about_share_subtitle">友だちに共有</string>
-    <string name="about_privacy_title">プライバシーポリシー</string>
-    <string name="about_privacy_subtitle">プライバシーポリシーを読む</string>
-    <string name="about_rate_title">アプリを評価</string>
-    <string name="about_rate_subtitle">5つ星で応援</string>
-    <string name="about_share_message">APlayerをチェックしよう。素敵な音楽プレーヤーです！%1$s</string>
-    <string name="about_share_chooser">APlayerを共有</string>
-    <string name="my_favorite">お気に入り</string>
-    <string name="list_is_empty">リストは空です</string>
-    <string name="folder">フォルダ</string>
-    <string name="recently">最近の追加</string>
-    <string name="continue_play">再生再開</string>
-    <string name="pause_play">一時停止</string>
-    <string name="no_song">曲がありません</string>
-    <string name="share_error">共有に失敗</string>
-    <string name="share_success">共有しました</string>
-    <string name="share_cancel">共有キャンセル</string>
-    <string name="plz_input_sharecontent">共有する内容を記入</string>
-    <string name="confirm">OK</string>
-    <string name="cancel">キャンセル</string>
-    <string name="new_playlist">プレイリスト作成</string>
-    <string name="create">作成</string>
-    <string name="input_playlist_name">プレイリスト名を記入</string>
-    <string name="song_lose_effect">曲が利用できません</string>
-    <string name="add_playlist_success">プレイリストを作成しました</string>
-    <string name="add_playlist_error">プレイリストを作成できません</string>
-    <string name="playlist_already_exist">既にプレイリストが存在します</string>
-    <string name="more">その他</string>
-    <string name="select_all">すべて選択</string>
-
-    <string name="add_error">追加できません</string>
-    <string name="add_to_playlist">プレイリストに追加</string>
-    <string name="add_song_playlist_success">%1$d 曲を %2$s に追加しました</string>
-    <string name="delete_multi_song">%d 曲を削除</string>
-    <string name="add_song_playqueue_success">%1$d 曲をキューに追加</string>
-    <string name="add_song_playlist_error">プレイリストに追加できません</string>
-
-    <string name="load_playlist_error">プレイリストを読み込めませんでした</string>
-
-    <string name="confirm_delete_from_playlist_or_library">%s から削除してよろしいですか?</string>
-    <string name="delete_success">削除しました</string>
-    <string name="delete_error">削除できません</string>
-    <string name="set_ringtone_success">着信音に設定しました</string>
-    <string name="set_ringtone_error">着信音に設定できません</string>
-    <string name="set_success">適用しました</string>
-    <string name="plz_set_correct_time">正しい時間をセットしてください</string>
-    <string name="cancel_success">キャンセルしました</string>
-    <string name="play_random">すべてをシャッフル (%d)</string>
-    <string name="library_layout">表示形式</string>
-    <string name="library_one_column">リスト</string>
-    <string name="library_grid_columns">グリッド（%d 列）</string>
-    <string name="scan_tip">設定より大きなファイルサイズの音楽のみがライブラリに表示されます</string>
-    <string name="search_hint">曲名 アーティスト アルバム を検索</string>
-    <string name="no_search_result">検索結果なし</string>
-    <string name="create_playlist">プレイリストを作成...</string>
-    <string name="use_system_color">システムテーマの背景を使用</string>
-    <string name="use_black_color">ピュアブラックの背景を使用</string>
-
-    <string name="play_queue">再生キュー(%d)</string>
-    <string name="choose_song">曲を選択</string>
-    <string name="choose_no_song">曲が選択されていません</string>
-    <string name="set_album_cover_error">アルバムカバーの設定に失敗</string>
-    <string name="set_artist_cover_error">アーティストカバーの設定に失敗</string>
-    <string name="set_playlist_cover_error">プレイリストカバーの設定に失敗</string>
-
-    <string name="new_folder">新規フォルダの作成</string>
-    <string name="choose_folder">選択</string>
-    <string name="setting_success">設定しました</string>
-    <string name="setting_error">設定できません</string>
-    <string name="search_error">検索できません</string>
-    <string name="song_not_empty">曲名は空白にできません</string>
-    <string name="save_success">保存しました</string>
-    <string name="save_error">保存できません</string>
-    <string name="save_error_arg">保存できません: %s</string>
-    <string name="arg_illegal">不正なパラメータ: %d</string>
-    <string name="send_success">送信しました。フィードバックありがとうございます!</string>
-    <string name="send_error">送信できません: %s</string>
-    <string name="screenshot_save_at">%s にスクリーンショットが保存されました</string>
-    <string name="not_install_weibo">Weiboがインストールされていません</string>
-    <string name="create_dir_error">フォルダが作成できません</string>
-    <string name="need_permission">アプリに権限を与えてください</string>
-    <string name="play_now">再生中: %s</string>
-    <string name="default_lrc_path">歌詞ファイルのスキャン動作を設定</string>
-    <string name="lrc_tip">%s</string>
-    <string name="cache_size">%1$2.2f MB</string>
-    <string name="confirm_clear_cache">キャッシュを削除してよろしいですか?</string>
-    <string name="mylove_cant_edit">お気に入りは編集できません</string>
-    <string name="error">エラー</string>
-    <string name="share_to">共有</string>
-    <string name="qq">QQ</string>
-    <string name="weibo">Weibo</string>
-    <string name="wechat">Wechat</string>
-    <string name="circlefriend">Moments</string>
-    <string name="record_share">ポスターとして共有</string>
-    <string name="share">共有</string>
-    <string name="timer">スリープタイマー</string>
-    <string name="as_default">デフォルトとして設定</string>
-    <string name="close">閉じる</string>
-    <string name="timer_default_info_title">スリープタイマーのデフォルト時間</string>
-    <string name="timer_default_info_content">スリープタイマーのデフォルト時間を設定すると、次のタイマーから自動的に設定した時間でタイマーが開始されます。\n\n時間を変更するには、タイマー停止ボタンを2回タップして設定画面に入ります。</string>
-    <string name="timer_pending_close">曲を最後まで再生</string>
-    <string name="input_feedback_content">フィードバックを入力してください</string>
-    <string name="playing">再生中</string>
-    <string name="set_filter_size">ファイルサイズでのフィルタを設定</string>
-    <string name="delete">削除</string>
-    <string name="ring">着信音</string>
-    <string name="join">追加</string>
-    <string name="update_error">更新エラー: %s</string>
-    <string name="update_ignore">このバージョンのアップデートを無視します</string>
-    <string name="no_update">最新バージョンを利用しています</string>
-    <string name="search">検索</string>
-    <string name="timer_close">スリープタイマー</string>
-    <string name="feedback_contact_hint">連絡先情報を入力してください</string>
-    <string name="lrc_choose">歌詞のソースを選択</string>
-    <string name="song_detail">楽曲情報</string>
-    <string name="song_edit">タグエディタ</string>
-    <string name="common">一般</string>
-    <string name="setting_common_desc">一般機能・スキャン・言語</string>
-    <string name="ui_font_size">表示フォントサイズ</string>
-    <string name="ui_font_size_preview">プレビューテキスト</string>
-    <string name="lrc">歌詞</string>
-    <string name="setting_lyric_desc">デスクトップ/ステータスバー歌詞と歌詞ソース</string>
-    <string name="music_filter">フィルタ</string>
-    <string name="lrc_scan">スキャンするパス</string>
+  <string name="tab_song">曲</string>
+  <string name="tab_album">アルバム</string>
+  <string name="tab_artist">アーティスト</string>
+  <string name="tab_playlist">プレイリスト</string>
+  <string name="tab_folder">フォルダ</string>
+  <string name="tab_genre">流派</string>
+  <string name="tab_remote">リモート</string>
+  <string name="drawer_song">ライブラリ</string>
+  <string name="drawer_recently_add">最近の追加</string>
+  <string name="drawer_folder">フォルダ</string>
+  <string name="drawer_setting">設定</string>
+  <string name="drawer_history">再生履歴</string>
+  <string name="from_aplayer">APlayerから</string>
+  <string name="about">APlayerについて</string>
+  <string name="model_random">シャッフル</string>
+  <string name="model_repeat">リピート</string>
+  <string name="model_normal">ループ</string>
+  <string name="unknown_song">不明な曲</string>
+  <string name="unknown_artist">不明なアーティスト</string>
+  <string name="unknown_album">不明なアルバム</string>
+  <string name="eq_initial_failed">イコライザーの初期化失敗</string>
+  <string name="use_eq">イコライザーを使用</string>
+  <string name="plz_earphone">ヘッドフォンを差し込んでください</string>
+  <string name="back">戻る</string>
+  <string name="about_feedback_title">ご意見、フィードバック</string>
+  <string name="about_github_subtitle">ソースコードを見る</string>
+  <string name="about_release_title">リリース履歴</string>
+  <string name="about_release_subtitle">公開済みバージョンを確認</string>
+  <string name="about_feedback_subtitle">不具合報告と提案を送る</string>
+  <string name="about_share_subtitle">友だちに共有</string>
+  <string name="about_privacy_title">プライバシーポリシー</string>
+  <string name="about_privacy_subtitle">プライバシーポリシーを読む</string>
+  <string name="about_rate_title">アプリを評価</string>
+  <string name="about_rate_subtitle">5つ星で応援</string>
+  <string name="about_share_message">APlayerをチェックしよう。素敵な音楽プレーヤーです！%1$s</string>
+  <string name="about_share_chooser">APlayerを共有</string>
+  <string name="my_favorite">お気に入り</string>
+  <string name="list_is_empty">リストは空です</string>
+  <string name="folder">フォルダ</string>
+  <string name="recently">最近の追加</string>
+  <string name="continue_play">再生再開</string>
+  <string name="pause_play">一時停止</string>
+  <string name="no_song">曲がありません</string>
+  <string name="share_error">共有に失敗</string>
+  <string name="share_success">共有しました</string>
+  <string name="share_cancel">共有キャンセル</string>
+  <string name="plz_input_sharecontent">共有する内容を記入</string>
+  <string name="confirm">OK</string>
+  <string name="cancel">キャンセル</string>
+  <string name="new_playlist">プレイリスト作成</string>
+  <string name="create">作成</string>
+  <string name="input_playlist_name">プレイリスト名を記入</string>
+  <string name="song_lose_effect">曲が利用できません</string>
+  <string name="add_playlist_success">プレイリストを作成しました</string>
+  <string name="add_playlist_error">プレイリストを作成できません</string>
+  <string name="playlist_already_exist">既にプレイリストが存在します</string>
+  <string name="more">その他</string>
+  <string name="select_all">すべて選択</string>
+  <string name="add_error">追加できません</string>
+  <string name="add_to_playlist">プレイリストに追加</string>
+  <string name="add_song_playlist_success">%1$d 曲を %2$s に追加しました</string>
+  <string name="delete_multi_song">%d 曲を削除</string>
+  <string name="add_song_playqueue_success">%1$d 曲をキューに追加</string>
+  <string name="add_song_playlist_error">プレイリストに追加できません</string>
+  <string name="load_playlist_error">プレイリストを読み込めませんでした</string>
+  <string name="confirm_delete_from_playlist_or_library">%s から削除してよろしいですか?</string>
+  <string name="delete_success">削除しました</string>
+  <string name="delete_error">削除できません</string>
+  <string name="set_ringtone_success">着信音に設定しました</string>
+  <string name="set_ringtone_error">着信音に設定できません</string>
+  <string name="set_success">適用しました</string>
+  <string name="plz_set_correct_time">正しい時間をセットしてください</string>
+  <string name="cancel_success">キャンセルしました</string>
+  <string name="play_random">すべてをシャッフル (%d)</string>
+  <string name="library_layout">表示形式</string>
+  <string name="library_one_column">リスト</string>
+  <string name="library_grid_columns">グリッド（%d 列）</string>
+  <string name="scan_tip">設定より大きなファイルサイズの音楽のみがライブラリに表示されます</string>
+  <string name="search_hint">曲名 アーティスト アルバム を検索</string>
+  <string name="search_playback_action">曲をタップしたとき</string>
+  <string name="play_all">すべて再生</string>
+  <string name="search_play_description">キューを保持し、選択した曲を次に挿入してすぐに再生</string>
+  <string name="search_play_all_description">検索結果をキューに設定し、選択した曲から再生</string>
+  <string name="search_add_to_queue_description">選択した曲をキューの末尾に追加し、すぐには再生しない</string>
+  <string name="songs_already_in_queue">曲はすでに再生キューにあります</string>
+  <string name="no_search_result">検索結果なし</string>
+  <string name="create_playlist">プレイリストを作成...</string>
+  <string name="use_system_color">システムテーマの背景を使用</string>
+  <string name="use_black_color">ピュアブラックの背景を使用</string>
+  <string name="play_queue">再生キュー(%d)</string>
+  <string name="choose_song">曲を選択</string>
+  <string name="choose_no_song">曲が選択されていません</string>
+  <string name="set_album_cover_error">アルバムカバーの設定に失敗</string>
+  <string name="set_artist_cover_error">アーティストカバーの設定に失敗</string>
+  <string name="set_playlist_cover_error">プレイリストカバーの設定に失敗</string>
+  <string name="new_folder">新規フォルダの作成</string>
+  <string name="choose_folder">選択</string>
+  <string name="setting_success">設定しました</string>
+  <string name="setting_error">設定できません</string>
+  <string name="search_error">検索できません</string>
+  <string name="song_not_empty">曲名は空白にできません</string>
+  <string name="save_success">保存しました</string>
+  <string name="save_error">保存できません</string>
+  <string name="save_error_arg">保存できません: %s</string>
+  <string name="arg_illegal">不正なパラメータ: %d</string>
+  <string name="send_success">送信しました。フィードバックありがとうございます!</string>
+  <string name="send_error">送信できません: %s</string>
+  <string name="screenshot_save_at">%s にスクリーンショットが保存されました</string>
+  <string name="select_image">画像を選択</string>
+  <string name="clear_cover">カバーを削除</string>
+  <string name="not_install_weibo">Weiboがインストールされていません</string>
+  <string name="create_dir_error">フォルダが作成できません</string>
+  <string name="need_permission">アプリに権限を与えてください</string>
+  <string name="play_now">再生中: %s</string>
+  <string name="default_lrc_path">歌詞ファイルのスキャン動作を設定</string>
+  <string name="confirm_clear_cache">キャッシュを削除してよろしいですか?</string>
+  <string name="mylove_cant_edit">お気に入りは編集できません</string>
+  <string name="error">エラー</string>
+  <string name="share_to">共有</string>
+  <string name="record_share">ポスターとして共有</string>
+  <string name="share">共有</string>
+  <string name="timer">スリープタイマー</string>
+  <string name="as_default">デフォルトとして設定</string>
+  <string name="close">閉じる</string>
+  <string name="timer_default_info_title">スリープタイマーのデフォルト時間</string>
+  <string name="timer_default_info_content">スリープタイマーのデフォルト時間を設定すると、次のタイマーから自動的に設定した時間でタイマーが開始されます。\n\n時間を変更するには、タイマー停止ボタンを2回タップして設定画面に入ります。</string>
+  <string name="timer_pending_close">曲を最後まで再生</string>
+  <string name="input_feedback_content">フィードバックを入力してください</string>
+  <string name="playing">再生中</string>
+  <string name="set_filter_size">ファイルサイズでのフィルタを設定</string>
+  <string name="delete">削除</string>
+  <string name="ring">着信音</string>
+  <string name="join">追加</string>
+  <string name="update_error">更新エラー: %s</string>
+  <string name="update_ignore">このバージョンのアップデートを無視します</string>
+  <string name="no_update">最新バージョンを利用しています</string>
+  <string name="search">検索</string>
+  <string name="timer_close">スリープタイマー</string>
+  <string name="feedback_contact_hint">連絡先情報を入力してください</string>
+  <string name="lrc_choose">歌詞のソースを選択</string>
+  <string name="song_detail">楽曲情報</string>
+  <string name="song_edit">タグエディタ</string>
+  <string name="common">一般</string>
+  <string name="setting_common_desc">一般機能・スキャン・言語</string>
+  <string name="ui_font_size">表示フォントサイズ</string>
+  <string name="ui_font_size_preview">プレビューテキスト</string>
+  <string name="lrc">歌詞</string>
+  <string name="setting_lyric_desc">デスクトップ/ステータスバー歌詞と歌詞ソース</string>
+  <string name="music_filter">フィルタ</string>
+  <string name="lrc_scan">スキャンするパス</string>
   <string name="lockscreen_show">ロック画面</string>
   <string name="manual_scan">手動スキャン</string>
   <string name="lrc_priority">歌詞検索の優先度</string>
@@ -205,8 +197,6 @@
   <string name="aplayer_lockscreen_tip">ロック画面の背景に再生中の曲のアルバムカバーが表示されています (APlayerスタイル)</string>
   <string name="system_lockscreen_tip">ロック画面の背景に再生中の曲のアルバムカバーが表示されています (システム依存スタイル)</string>
   <string name="lockscreen_off_tip">ロック画面にアルバムカバーを表示しません (いくつかの機能が利用できません)</string>
-
-  <string name="choose_or_close_lockscreen">ロック画面にアルバムカバーを表示する</string>
   <string name="cant_play_this_sont">曲を再生できません</string>
   <string name="illegal_arg">パラメータエラー</string>
   <string name="song_count">%d 曲</string>
@@ -224,7 +214,6 @@
   <string name="submit">送信</string>
   <string name="add_local_list">プレイリストに追加</string>
   <string name="new_list">新規プレイリスト...</string>
-
   <string name="song_path">ファイルパス:</string>
   <string name="song_name">ファイル名:</string>
   <string name="file_size">サイズ:</string>
@@ -243,7 +232,6 @@
   <string name="genre_input_hint">ジャンル</string>
   <string name="lyrics_input_hint">歌詞</string>
   <string name="grant_write_permission_tip">メディアファイルに書き込むために権限を許可してください</string>
-
   <string name="write_something">この曲を聴くたびにこう思うんだ ...</string>
   <string name="song_sheet">プレイリスト</string>
   <string name="play_failed">再生できません: %s</string>
@@ -300,18 +288,11 @@
   <string name="never">常にしない</string>
   <string name="wifi_only">Wi-Fi接続時のみ</string>
   <string name="auto_download_album_artist_cover">アルバムとアーティストのカバー画像を自動ダウンロード</string>
-  <string name="zero_size">0MB</string>
   <string name="library">ライブラリ</string>
   <string name="library_category">ライブラリ カテゴリ</string>
   <string name="configure_library_category">表示するライブラリのカテゴリを設定します</string>
   <string name="load_failed">読み込めません</string>
   <string name="plz_choose_at_least_one_category">1つ以上のカテゴリを選択してください</string>
-  <string name="search_playback_action">曲をタップしたとき</string>
-  <string name="play_all">すべて再生</string>
-  <string name="search_play_description">キューを保持し、選択した曲を次に挿入してすぐに再生</string>
-  <string name="search_play_all_description">検索結果をキューに設定し、選択した曲から再生</string>
-  <string name="search_add_to_queue_description">選択した曲をキューの末尾に追加し、すぐには再生しない</string>
-  <string name="songs_already_in_queue">曲はすでに再生キューにあります</string>
   <string name="play">再生</string>
   <string name="add_to_play_queue">再生キューに追加</string>
   <string name="set_album_cover">アルバムカバーを設定</string>
@@ -322,7 +303,6 @@
   <string name="immersive">ステータスバーを配色</string>
   <string name="immersive_tip">ステータスバーをプライマリカラーで配色します</string>
   <string name="delete_source">ソースファイルも削除</string>
-  <string name="kugou">Kugou</string>
   <string name="netease">NetEase</string>
   <string name="lastfm">Last.fm</string>
   <string name="cancel_timer">スリープタイマーをキャンセル</string>
@@ -363,7 +343,6 @@
   <string name="no_playlist_can_import">インポート可能なファイルが存在しません</string>
   <string name="choose_import_playlist">インポートするファイルを選択</string>
   <string name="import_count">%s 曲をインポートします</string>
-  <string name="alipay">Alipay</string>
   <string name="cant_share_song">楽曲の共有ができません</string>
   <string name="save_wechat_qrcode_success">WeChatのQRコードを保存しました。WeChatで読み込んでください</string>
   <string name="play_breakpoint">停止時間から再生</string>
@@ -389,7 +368,6 @@
   <string name="thank_you">ありがとうございます!</string>
   <string name="restored_previous_purchases">以前の購入が復元されました</string>
   <string name="payment_failure">購入できません</string>
-  <string name="paypal">Paypal</string>
   <string name="exit">終了</string>
   <string name="plz_set_default_time">先にデフォルト時間を設定してください</string>
   <string name="app_widget_big_name">APlayer-大</string>
@@ -464,17 +442,14 @@
   <string name="follow_system">システム設定に従う</string>
   <string name="black_theme">ブラックテーマ</string>
   <string name="black_theme_tip">ダークテーマ有効時に、ピュアブラックテーマを使用します</string>
-
   <string name="md_back_label">戻る</string>
   <string name="md_done_label">完了</string>
   <string name="md_cancel_label">キャンセル</string>
   <string name="md_custom_label">カスタム</string>
   <string name="md_presets_label">プリセット</string>
-
   <string name="init_failed">初期化できません: %s</string>
   <string name="select_language">APlayerの言語を設定</string>
   <string name="select_language_tips">強制的にAPlayerの言語を変更します</string>
-
   <string name="auto">自動</string>
   <string name="zh_simple">中国語 (簡体)</string>
   <string name="zh_traditional">中国語 (繁体)</string>
@@ -482,13 +457,10 @@
   <string name="japanese">日本語</string>
   <string name="polish">ポーランド語</string>
   <string name="portuguese">ポルトガル語</string>
-
   <string name="bass_boost">バスブースト</string>
   <string name="virtualizer">ビジュアライザー</string>
-
   <string name="audio_focus">オーディオフォーカス損失を無視</string>
   <string name="audio_focus_tip">他のアプリなどによってオーディオフォーカスが失われたときに、一時停止しないようにします</string>
-
   <string name="auto_play">自動再生</string>
   <string name="auto_play_tip">自動的に再生を開始するかを設定します</string>
   <string name="auto_play_headset_plug">ヘッドフォンが差し込まれた際に自動再生</string>
@@ -525,26 +497,17 @@
   <string name="cover_animation_desc_slice_stagger">縦スライスを時間差でずらして切り替えます。</string>
   <string name="cover_animation_dissolve_zoom">ディゾルブズーム</string>
   <string name="cover_animation_desc_dissolve_zoom">わずかな移動と縮小、柔らかいフェードで切り替えます。</string>
-
   <string name="song_list_select_title_format">%1$,d 曲選択</string>
-
   <string name="grant_delete_permission_tip">メディアファイルの削除のため、権限を許可してください</string>
   <string name="delete_source_fail_tip">実ファイルが削除できません: %s</string>
-
   <string name="activity_not_found_tip">アクティビティが見つかりません</string>
-
   <string name="lyric_font_size_normal">標準</string>
   <string name="lyric_font_size_big">大</string>
   <string name="lyric_font_size_huge">特大</string>
-
   <string name="donation">寄付する</string>
   <string name="support_developer">開発者のサポート</string>
   <string name="no_more_prompt">再プロンプト</string>
   <string name="go">行く</string>
-
-  <string name="webdav">WebDav</string>
-  <string name="dlna">DLNA</string>
-
   <string name="alias">別名＃ベツメイ＃</string>
   <string name="account">アカウント</string>
   <string name="pwd">パスワード</string>
@@ -574,28 +537,21 @@
   <string name="play_replay_gain_preamp_tip">ReplayGain タグ付き音声のゲイン値に加算します</string>
   <string name="play_replay_gain_missing_gain">タグなし音声のデフォルトゲイン</string>
   <string name="play_replay_gain_missing_gain_tip">ReplayGain タグのない音声に使用します。正方向に増幅するには、ピーク保護をオフにしてください。</string>
-
   <plurals name="song_num">
-      <item quantity="other">%d曲</item>
+    <item quantity="other">%d曲</item>
   </plurals>
-
-    <string name="title_dynamic_smb">SMB クライアント</string>
-  <string name="select_image">画像を選択</string>
-  <string name="clear_cover">カバーを削除</string>
-
+  <!-- Desktop lyrics -->
+  <string name="title_dynamic_smb">SMB クライアント</string>
   <!-- Details -->
-    <string name="artist_library_summary">%1$s · %2$s</string>
-    <string name="detail_total_duration">合計再生時間 · %1$s</string>
-    <string name="detail_shuffle">シャッフル再生</string>
-    <string name="detail_retry">再試行</string>
-    <plurals name="artist_album_count">
-      <item quantity="other">アルバム %d 枚</item>
-    </plurals>
-
-    <!-- Song menu -->
-    <string name="go_to_artist">アーティストを表示</string>
-    <string name="go_to_album">アルバムを表示</string>
-
+  <string name="detail_total_duration">合計再生時間 · %1$s</string>
+  <string name="detail_shuffle">シャッフル再生</string>
+  <string name="detail_retry">再試行</string>
+  <plurals name="artist_album_count">
+    <item quantity="other">アルバム %d 枚</item>
+  </plurals>
+  <!-- Song menu -->
+  <string name="go_to_artist">アーティストを表示</string>
+  <string name="go_to_album">アルバムを表示</string>
   <!-- Destructive remote file operations -->
   <string name="remote_confirm_delete_title">リモートサーバーから削除しますか？</string>
   <string name="remote_confirm_delete_file">「%1$s」をリモートサーバーから削除しますか？この操作は元に戻せません。</string>
