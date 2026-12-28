@@ -558,6 +558,12 @@
   <string name="detail_total_duration">Łączny czas · %1$s</string>
   <string name="detail_shuffle">Odtwarzaj losowo</string>
   <string name="detail_retry">Spróbuj ponownie</string>
+  <plurals name="artist_album_count">
+    <item quantity="one">%d album</item>
+    <item quantity="few">%d albumy</item>
+    <item quantity="many">%d albumów</item>
+    <item quantity="other">%d albumu</item>
+  </plurals>
   <!-- Song menu -->
   <string name="go_to_artist">Przejdź do wykonawcy</string>
   <string name="go_to_album">Przejdź do albumu</string>
