@@ -1,22 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="version">v1.2.7</string>
-  <string name="app_name">APlayer</string>
-
   <string name="tab_song">Músicas</string>
   <string name="tab_album">Álbuns</string>
   <string name="tab_artist">Artistas</string>
-  <string name="tab_playlist">Playlists</string>
   <string name="tab_folder">Pastas</string>
   <string name="tab_genre">Gêneros</string>
   <string name="tab_remote">Remoto</string>
-  <string name="tab_smb">SMB</string>
-
   <string name="drawer_song">Biblioteca de músicas</string>
   <string name="drawer_recently_add">Adicionadas recentemente</string>
   <string name="drawer_folder">Pasta</string>
   <string name="drawer_setting">Configurações</string>
   <string name="drawer_history">Histórico de reprodução</string>
-
   <string name="from_aplayer">Do APlayer</string>
   <string name="about">Sobre o APlayer</string>
   <string name="model_random">Aleatório</string>
@@ -30,7 +24,6 @@
   <string name="plz_earphone">Conecte os fones de ouvido</string>
   <string name="back">Voltar</string>
   <string name="about_feedback_title">Opiniões e comentários</string>
-  <string name="about_github_title">GitHub</string>
   <string name="about_github_subtitle">Ver o código-fonte</string>
   <string name="about_release_title">Histórico de versões</string>
   <string name="about_release_subtitle">Ver todas as versões publicadas</string>
@@ -64,16 +57,13 @@
   <string name="playlist_already_exist">Esta playlist já existe</string>
   <string name="more">Mais</string>
   <string name="select_all">Selecionar tudo</string>
-
   <string name="add_error">Falha ao adicionar</string>
   <string name="add_to_playlist">Adicionar à playlist</string>
   <string name="add_song_playlist_success">Músicas adicionadas a %2$s: %1$d</string>
   <string name="delete_multi_song">Remover %d músicas</string>
   <string name="add_song_playqueue_success">Músicas adicionadas à fila de reprodução: %1$d</string>
   <string name="add_song_playlist_error">Falha ao adicionar músicas à playlist</string>
-
   <string name="load_playlist_error">Falha ao carregar a playlist</string>
-
   <string name="confirm_delete_from_playlist_or_library">Remover de %s?</string>
   <string name="delete_success">Remoção concluída</string>
   <string name="delete_error">Falha ao remover</string>
@@ -98,14 +88,12 @@
   <string name="create_playlist">Criar playlist…</string>
   <string name="use_system_color">Usar a cor de fundo do sistema</string>
   <string name="use_black_color">Usar fundo preto</string>
-
   <string name="play_queue">Fila de reprodução (%d)</string>
   <string name="choose_song">Escolher músicas</string>
   <string name="choose_no_song">Nenhuma música selecionada</string>
   <string name="set_album_cover_error">Falha ao definir a capa do álbum</string>
   <string name="set_artist_cover_error">Falha ao definir a capa do artista</string>
   <string name="set_playlist_cover_error">Falha ao definir a capa da playlist</string>
-
   <string name="new_folder">Nova pasta</string>
   <string name="choose_folder">Escolher</string>
   <string name="setting_success">Configuração salva</string>
@@ -126,14 +114,10 @@
   <string name="need_permission">O app precisa de permissões para realizar esta ação</string>
   <string name="play_now">Tocando agora: %s</string>
   <string name="default_lrc_path">Escanear todos os arquivos de letra por padrão</string>
-  <string name="lrc_tip">%s</string>
-  <string name="cache_size">%1$2.2f MB</string>
   <string name="confirm_clear_cache">Limpar o cache?</string>
   <string name="mylove_cant_edit">A playlist Meus favoritos não pode ser editada</string>
   <string name="error">Erro</string>
   <string name="share_to">Compartilhar via</string>
-  <string name="qq">QQ</string>
-  <string name="weibo">Weibo</string>
   <string name="wechat">WeChat</string>
   <string name="circlefriend">Momentos</string>
   <string name="record_share">Compartilhar como pôster</string>
@@ -214,8 +198,6 @@
   <string name="aplayer_lockscreen_tip">Capa do álbum como fundo da tela de bloqueio, no estilo do APlayer</string>
   <string name="system_lockscreen_tip">Capa do álbum como fundo da tela de bloqueio, no estilo do sistema</string>
   <string name="lockscreen_off_tip">A tela de bloqueio não mostrará a capa do álbum (alguns recursos ficarão indisponíveis)</string>
-
-  <string name="choose_or_close_lockscreen"></string>
   <string name="cant_play_this_sont">Não foi possível reproduzir esta música</string>
   <string name="illegal_arg">Erro de parâmetros</string>
   <string name="song_count">%d músicas</string>
@@ -223,7 +205,6 @@
   <string name="song_count_2">%1$s    %2$d músicas</string>
   <string name="searching">Buscando…</string>
   <string name="no_lrc">Sem letra</string>
-  <string name="local_list">Playlist</string>
   <string name="next_song">Próxima música: %s</string>
   <string name="please_wait">Aguarde…</string>
   <string name="processing_picture">Processando a imagem…</string>
@@ -233,7 +214,6 @@
   <string name="submit">Enviar</string>
   <string name="add_local_list">Adicionar à playlist</string>
   <string name="new_list">Nova playlist…</string>
-
   <string name="song_path">Caminho do arquivo: </string>
   <string name="song_name">Nome do arquivo: </string>
   <string name="file_size">Tamanho: </string>
@@ -252,9 +232,7 @@
   <string name="genre_input_hint">Gênero</string>
   <string name="lyrics_input_hint">Letra</string>
   <string name="grant_write_permission_tip">Conceda permissão para alterar o arquivo de mídia</string>
-
   <string name="write_something">Toda vez que ouço esta música, eu…</string>
-  <string name="song_sheet">Playlist</string>
   <string name="play_failed">Não foi possível reproduzir: %s</string>
   <string name="cant_request_audio_focus">Não foi possível obter o foco de áudio</string>
   <string name="float_lrc">Letra flutuante</string>
@@ -325,7 +303,6 @@
   <string name="immersive">Barra de status imersiva</string>
   <string name="immersive_tip">Colorir a barra de notificações para combinar com a cor de fundo</string>
   <string name="delete_source">Excluir também o arquivo original</string>
-  <string name="kugou">Kugou</string>
   <string name="netease">NetEase</string>
   <string name="lastfm">Last.fm</string>
   <string name="cancel_timer">Cancelar o timer de sono</string>
@@ -366,7 +343,6 @@
   <string name="no_playlist_can_import">Nenhuma playlist disponível para importar</string>
   <string name="choose_import_playlist">Selecionar a playlist para importar</string>
   <string name="import_count">Importar %s músicas</string>
-  <string name="alipay">Alipay</string>
   <string name="cant_share_song">Não foi possível compartilhar este arquivo; já estamos cientes do problema</string>
   <string name="save_wechat_qrcode_success">O QR code do WeChat foi salvo. Abra o WeChat para lê-lo</string>
   <string name="play_breakpoint">Lembrar a posição de reprodução</string>
@@ -450,7 +426,6 @@
   <string name="whether_change_theme">Você está no modo noturno. Trocar as cores do tema mesmo assim?</string>
   <string name="embedded_lyric">Incorporada</string>
   <string name="default_lyric_priority">Padrão</string>
-  <string name="local">Local</string>
   <string name="restore_songs">Restaurar músicas</string>
   <string name="restore_songs_tip">Restaurar músicas removidas da biblioteca</string>
   <string name="alread_restore_songs">As músicas removidas foram restauradas</string>
@@ -467,17 +442,14 @@
   <string name="follow_system">Seguir o sistema</string>
   <string name="black_theme">Tema preto</string>
   <string name="black_theme_tip">Usar o tema preto puro quando o tema escuro estiver ativado</string>
-
   <string name="md_back_label">Voltar</string>
   <string name="md_done_label">Concluir</string>
   <string name="md_cancel_label">Cancelar</string>
   <string name="md_custom_label">Personalizado</string>
   <string name="md_presets_label">Predefinições</string>
-
   <string name="init_failed">Falha na inicialização: %s</string>
   <string name="select_language">Idioma</string>
   <string name="select_language_tips">Forçar o idioma do APlayer</string>
-
   <string name="auto">Automático</string>
   <string name="zh_simple">Chinês simplificado</string>
   <string name="zh_traditional">Chinês tradicional</string>
@@ -485,13 +457,10 @@
   <string name="japanese">Japonês</string>
   <string name="polish">Polonês</string>
   <string name="portuguese">Português (Brasil)</string>
-
   <string name="bass_boost">Reforço de graves</string>
   <string name="virtualizer">Virtualizador</string>
-
   <string name="audio_focus">Ignorar o foco de áudio</string>
   <string name="audio_focus_tip">Não pausar a música ao perder o foco de áudio</string>
-
   <string name="auto_play">Reprodução automática</string>
   <string name="auto_play_tip">Opção de reprodução automática</string>
   <string name="auto_play_headset_plug">Retomar ao conectar fones com fio ou alto-falante</string>
@@ -528,32 +497,21 @@
   <string name="cover_animation_desc_slice_stagger">Fatias verticais se deslocam em tempos alternados até completar a transição.</string>
   <string name="cover_animation_dissolve_zoom">Dissolução com zoom</string>
   <string name="cover_animation_desc_dissolve_zoom">Dissolução suave com leve afastamento (zoom out).</string>
-
   <string name="song_list_select_title_format">%1$,d selecionadas</string>
-
   <string name="grant_delete_permission_tip">Conceda permissão para excluir o arquivo de mídia</string>
   <string name="delete_source_fail_tip">Falha ao excluir o arquivo original: %s</string>
-
   <string name="activity_not_found_tip">Não foi possível abrir esta tela</string>
-
-  <string name="lyric_font_size_normal">Normal</string>
   <string name="lyric_font_size_big">Grande</string>
   <string name="lyric_font_size_huge">Enorme</string>
-
   <string name="donation">Doação</string>
   <string name="support_developer">Apoiar o desenvolvedor</string>
   <string name="no_more_prompt">Não mostrar novamente</string>
   <string name="go">Ir</string>
-
   <string name="webdav">WebDAV</string>
-  <string name="smb">SMB</string>
-  <string name="dlna">DLNA</string>
-
   <string name="alias">Apelido</string>
   <string name="account">Conta</string>
   <string name="pwd">Senha</string>
   <string name="webdav_hint_server">Servidor</string>
-
   <string name="domain">Domínio</string>
   <string name="webdav_hint_path">Caminho (opcional)</string>
   <string name="can_t_be_empty">Preencha o campo %s</string>
@@ -570,11 +528,9 @@
   <string name="play_skip_intro_outro_tip">Pular automaticamente o tempo definido no início e no fim de cada música</string>
   <string name="play_skip_intro_seconds">Introdução a pular</string>
   <string name="play_skip_outro_seconds">Final a pular</string>
-  <string name="play_skip_seconds_value">%1$d s</string>
   <string name="play_replay_gain">ReplayGain</string>
   <string name="play_replay_gain_disabled">Desativado</string>
   <string name="play_replay_gain_disabled_tip">Desativado</string>
-  <string name="play_replay_gain_summary">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">Modo do ReplayGain</string>
   <string name="play_replay_gain_mode_track">Modo por faixa</string>
   <string name="play_replay_gain_mode_track_tip">Normalizar cada faixa individualmente</string>
@@ -583,17 +539,15 @@
   <string name="play_replay_gain_peak_protection">Proteção contra picos</string>
   <string name="play_replay_gain_peak_protection_off">Proteção contra picos desativada</string>
   <string name="play_replay_gain_peak_protection_tip">Evitar distorção (clipping) limitando o ganho com base no pico do áudio</string>
-  <string name="play_replay_gain_gain_summary">%1$s · %2$s</string>
   <string name="play_replay_gain_preamp">Pré-amplificação</string>
   <string name="play_replay_gain_preamp_tip">Valor somado ao ReplayGain de áudios com tags</string>
   <string name="play_replay_gain_missing_gain">Ganho padrão para áudios sem tags</string>
   <string name="play_replay_gain_missing_gain_tip">Usado em áudios sem tags de ReplayGain. Ganho positivo exige que a proteção contra picos esteja desativada.</string>
-
   <plurals name="song_num">
     <item quantity="one">%d música</item>
     <item quantity="other">%d músicas</item>
   </plurals>
-
+  <!-- Desktop lyrics -->
   <string name="close_desktop_lyrics">Desativar a letra flutuante</string>
   <string name="lock_desktop_lyrics">Bloquear a letra flutuante</string>
   <string name="desktop_lyrics_settings">Mostrar ou ocultar as configurações da letra flutuante</string>
@@ -603,11 +557,9 @@
   <string name="desktop_lyrics_active_text_color">Cor do texto ativo</string>
   <string name="desktop_lyrics_inactive_text_color">Cor do texto inativo</string>
   <string name="desktop_lyrics_translation_text_color">Cor do texto traduzido</string>
-
   <string name="play_from_this_line">Reproduzir a partir desta linha</string>
   <string name="title_dynamic_smb">Cliente SMB</string>
-
-  <string name="artist_library_summary">%1$s · %2$s</string>
+  <!-- Details -->
   <string name="detail_total_duration">Duração total · %1$s</string>
   <string name="detail_shuffle">Aleatório</string>
   <string name="detail_retry">Tentar novamente</string>
@@ -615,10 +567,10 @@
     <item quantity="one">%d álbum</item>
     <item quantity="other">%d álbuns</item>
   </plurals>
-
+  <!-- Song menu -->
   <string name="go_to_artist">Ir para o artista</string>
   <string name="go_to_album">Ir para o álbum</string>
-
+  <!-- Destructive remote file operations -->
   <string name="remote_confirm_delete_title">Excluir do servidor remoto?</string>
   <string name="remote_confirm_delete_file">Excluir “%1$s” do servidor remoto? Isso não pode ser desfeito.</string>
   <string name="remote_confirm_delete_directory">Excluir a pasta “%1$s”? Dependendo do servidor, o conteúdo dela também pode ser excluído. Isso não pode ser desfeito.</string>
