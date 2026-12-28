@@ -106,7 +106,7 @@
   <string name="song_detail">曲目詳情</string>
   <string name="song_edit">音樂標簽編輯</string>
   <string name="common">常規</string>
-  <string name="setting_common_desc">常規功能、掃描與語言</string>
+  <string name="setting_common_desc">語言、字體大小與播放清單匯入匯出</string>
   <string name="ui_font_size">介面字體大小</string>
   <string name="ui_font_size_preview">預覽文字</string>
   <string name="lrc">歌詞</string>
@@ -120,14 +120,16 @@
   <string name="navigation_is_show">導覽列是否跟隨主題色變化</string>
   <string name="shake">搖一搖</string>
   <string name="shake_tip">搖一搖手機切換曲目</string>
-  <string name="color">色彩</string>
+  <string name="predictive_back">預測性返回動畫</string>
+  <string name="predictive_back_tip">側滑返回時預覽上一個頁面</string>
+  <string name="color">外觀</string>
   <string name="setting_color_desc">主題顏色與介面外觀</string>
   <string name="setting_play_desc">播放方式與音訊焦點</string>
   <string name="audio_decoder_mode">音訊解碼方式</string>
   <string name="audio_decoder_mode_tip">如果部分歌曲播放異常，可嘗試切換為「使用 FFmpeg」，重啟應用後生效</string>
   <string name="audio_decoder_mode_default">預設</string>
   <string name="audio_decoder_mode_ffmpeg">使用 FFmpeg</string>
-  <string name="setting_library_desc">資料庫顯示與排序方式</string>
+  <string name="setting_library_desc">資料庫顯示、掃描與篩選</string>
   <string name="setting_playing_screen_desc">播放頁面版面與顯示行為</string>
   <string name="setting_cover_desc">封面顯示與下載選項</string>
   <string name="setting_notification_desc">通知樣式與控制選項</string>

@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
@@ -162,6 +163,7 @@ internal fun PredictiveNavHost(
   startDestination: String,
   backgroundColor: Color,
   modifier: Modifier = Modifier,
+  predictiveBackEnabled: Boolean = true,
   builder: ScreenGraphBuilder.() -> Unit,
 ) {
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -287,7 +289,25 @@ internal fun PredictiveNavHost(
     }
   }
 
-  PredictiveBackHandler(enabled = backStack.size > 1) { events ->
+  val effectivePredictiveBack =
+    predictiveBackEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+
+  LaunchedEffect(effectivePredictiveBack) {
+    val activePreview = preview
+    if (!effectivePredictiveBack && activePreview != null && !activePreview.isVerticalDrag) {
+      settleJob?.cancelAndJoin()
+      transitionState.snapTo(navController.currentBackStackEntry ?: activePreview.from)
+      preview = null
+    }
+  }
+
+  BackHandler(enabled = !effectivePredictiveBack && backStack.size > 1) {
+    if (navigator.backStack.value.size > 1) {
+      navController.popBackStack()
+    }
+  }
+
+  PredictiveBackHandler(enabled = effectivePredictiveBack && backStack.size > 1) { events ->
     val entries = navigator.backStack.value
     if (entries.size <= 1) {
       events.collect { }

@@ -88,6 +88,7 @@ class SettingViewModel @Inject constructor(
       language = settingPrefs.language,
       uiFontScale = SettingPrefs.normalizeUiFontScale(settingPrefs.uiFontScale),
       shake = settingPrefs.shake,
+      predictiveBack = settingPrefs.predictiveBack,
       showDisplayName = settingPrefs.showDisplayName
     ),
     play = PlaySettings(
@@ -218,6 +219,11 @@ class SettingViewModel @Inject constructor(
     } else {
       ShakeDetector.getInstance().stopListen()
     }
+  }
+
+  fun setPredictiveBack(enabled: Boolean) {
+    settingPrefs.predictiveBack = enabled
+    _settingsState.update { it.copy(common = it.common.copy(predictiveBack = enabled)) }
   }
 
   fun setShowDisplayName(enabled: Boolean) {

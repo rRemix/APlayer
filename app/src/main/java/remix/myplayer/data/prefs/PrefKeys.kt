@@ -31,6 +31,9 @@ object PrefKeys {
     /** 摇一摇 */
     const val SHAKE = "shake"
 
+    /** 预测性返回动画 */
+    const val PREDICTIVE_BACK = "predictive_back"
+
     /** 是否开启桌面歌词 */
     const val DESKTOP_LYRIC_SHOW = "desktop_lyric_show"
 

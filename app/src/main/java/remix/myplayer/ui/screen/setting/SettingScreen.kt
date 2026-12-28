@@ -33,6 +33,7 @@ import remix.myplayer.ui.screen.setting.logic.common.ImportPlayListLogic
 import remix.myplayer.ui.screen.setting.logic.common.LanguageLogic
 import remix.myplayer.ui.screen.setting.logic.common.LockScreenLogic
 import remix.myplayer.ui.screen.setting.logic.common.ManualScanLogic
+import remix.myplayer.ui.screen.setting.logic.common.PredictiveBackLogic
 import remix.myplayer.ui.screen.setting.logic.common.RestoreDeleteLogic
 import remix.myplayer.ui.screen.setting.logic.common.ScanSizeLogic
 import remix.myplayer.ui.screen.setting.logic.common.ShakeLogic
@@ -191,27 +192,19 @@ private enum class SettingCategory(
 
 @Composable
 private fun CommonPreferenceItems() {
-  ScanSizeLogic()
+  LanguageLogic()
 
-  BlackListLogic()
+  UiFontScaleLogic()
 
   LockScreenLogic()
-
-  ManualScanLogic()
 
   ImportPlayListLogic()
 
   ExportPlayListLogic()
 
-  RestoreDeleteLogic()
-
-  LanguageLogic()
-
-  UiFontScaleLogic()
+  PredictiveBackLogic()
 
   ShakeLogic()
-
-  ShowDisplayNameLogic()
 }
 
 @Composable
@@ -252,6 +245,16 @@ private fun ColorPreferenceItems() {
 @Composable
 private fun LibraryPreferenceItems() {
   LibraryLogic()
+
+  ManualScanLogic()
+
+  ScanSizeLogic()
+
+  BlackListLogic()
+
+  RestoreDeleteLogic()
+
+  ShowDisplayNameLogic()
 }
 
 @Composable

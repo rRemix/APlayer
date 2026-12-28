@@ -14,12 +14,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -27,7 +29,9 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.toRoute
 import androidx.savedstate.SavedState
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -63,6 +67,7 @@ import remix.myplayer.data.remote.RemoteBrowserSource
 import remix.myplayer.ui.theme.LocalTheme
 import remix.myplayer.viewmodel.libraryViewModel
 import remix.myplayer.viewmodel.mainViewModel
+import remix.myplayer.viewmodel.settingViewModel
 import java.io.File
 import kotlin.reflect.KClass
 import kotlin.reflect.typeOf
@@ -90,6 +95,10 @@ val playingScreenDeepLink = "aplayer://playingScreen".toUri()
 @Composable
 fun AppNav() {
   val snackBarHostState = remember { SnackbarHostState() }
+  val settingVM = settingViewModel
+  val predictiveBackEnabled by remember(settingVM) {
+    settingVM.settingsState.map { it.common.predictiveBack }.distinctUntilChanged()
+  }.collectAsStateWithLifecycle(initialValue = settingVM.settingsState.value.common.predictiveBack)
   ProvideSnackBarHostState(snackBarHostState) {
     Box(modifier = Modifier.fillMaxSize().background(LocalTheme.current.mainBackground)) {
       DialogContainer()
@@ -98,6 +107,7 @@ fun AppNav() {
         navController = LocalNavController.current,
         startDestination = RouteHome,
         backgroundColor = LocalTheme.current.mainBackground,
+        predictiveBackEnabled = predictiveBackEnabled,
       ) {
         composable(
           RouteHome,

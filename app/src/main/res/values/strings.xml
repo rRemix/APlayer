@@ -112,7 +112,7 @@
   <string name="song_detail">Song details</string>
   <string name="song_edit">Tag editor</string>
   <string name="common">Common</string>
-  <string name="setting_common_desc">Scan, language and general behavior</string>
+  <string name="setting_common_desc">Language, font size and playlist import/export</string>
   <string name="ui_font_size">Interface font size</string>
   <string name="ui_font_size_preview">Preview text</string>
   <string name="lrc">Lyrics</string>
@@ -126,14 +126,16 @@
   <string name="navigation_is_show">Colorize navigation bar</string>
   <string name="shake">Shake</string>
   <string name="shake_tip">Shake to change song</string>
-  <string name="color">Colors</string>
+  <string name="predictive_back">Predictive back animation</string>
+  <string name="predictive_back_tip">Preview the previous screen while swiping back</string>
+  <string name="color">Appearance</string>
   <string name="setting_color_desc">Theme colors and appearance</string>
   <string name="setting_play_desc">Playback, focus and fade behavior</string>
   <string name="audio_decoder_mode">Audio decoder</string>
   <string name="audio_decoder_mode_tip">If some songs play abnormally, try switching to "Use FFmpeg" and restart the app</string>
   <string name="audio_decoder_mode_default">Default</string>
   <string name="audio_decoder_mode_ffmpeg">Use FFmpeg</string>
-  <string name="setting_library_desc">Library display and sorting</string>
+  <string name="setting_library_desc">Library display, scanning and filtering</string>
   <string name="setting_playing_screen_desc">Now playing layout and behavior</string>
   <string name="setting_cover_desc">Artwork and cover download options</string>
   <string name="setting_notification_desc">Notification style and controls</string>

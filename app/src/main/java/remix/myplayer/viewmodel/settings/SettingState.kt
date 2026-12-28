@@ -16,6 +16,7 @@ data class CommonSettings(
   val language: Int,
   val uiFontScale: Float,
   val shake: Boolean,
+  val predictiveBack: Boolean,
   val showDisplayName: Boolean,
 )
 
