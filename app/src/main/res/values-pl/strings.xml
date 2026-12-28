@@ -1,6 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">APlayer</string>
-
   <string name="tab_song">Utwory</string>
   <string name="tab_album">Albumy</string>
   <string name="tab_artist">Wykonawcy</string>
@@ -8,12 +7,10 @@
   <string name="tab_folder">Foldery</string>
   <string name="tab_genre">Gatunki</string>
   <string name="tab_remote">Zdalne</string>
-
   <string name="drawer_song">Biblioteka utworów</string>
   <string name="drawer_recently_add">Ostatnio dodane</string>
   <string name="drawer_setting">Ustawienia</string>
   <string name="drawer_history">Historia odtwarzania</string>
-
   <string name="about">O programie APlayer</string>
   <string name="model_random">Losowo</string>
   <string name="model_repeat">Powtórz utwór</string>
@@ -25,7 +22,6 @@
   <string name="use_eq">Użyj korektora</string>
   <string name="back">Wstecz</string>
   <string name="about_feedback_title">Opinie i zgłoszenia</string>
-  <string name="about_github_title">GitHub</string>
   <string name="about_github_subtitle">Zobacz kod źródłowy</string>
   <string name="about_release_title">Historia wydań</string>
   <string name="about_release_subtitle">Przeglądaj wszystkie opublikowane wersje</string>
@@ -50,12 +46,10 @@
   <string name="playlist_already_exist">Ta playlista już istnieje</string>
   <string name="more">Więcej</string>
   <string name="select_all">Zaznacz wszystko</string>
-
   <string name="add_to_playlist">Dodaj do playlisty</string>
   <string name="add_song_playlist_success">Dodano utwory (%1$d) do: %2$s</string>
   <string name="add_song_playqueue_success">Dodano utwory (%1$d) do kolejki odtwarzania</string>
   <string name="add_song_playlist_error">Nie udało się dodać utworów do playlisty</string>
-
   <string name="delete_success">Usunięto pomyślnie</string>
   <string name="delete_error">Nie udało się usunąć</string>
   <string name="set_ringtone_success">Pomyślnie ustawiono jako dzwonek</string>
@@ -78,11 +72,9 @@
   <string name="create_playlist">Utwórz playlistę...</string>
   <string name="use_system_color">Użyj systemowego koloru tła</string>
   <string name="use_black_color">Użyj czarnego koloru tła</string>
-
   <string name="play_queue">Kolejka odtwarzania (%d)</string>
   <string name="choose_song">Wybierz utwory</string>
   <string name="choose_no_song">Nie wybrano utworów</string>
-
   <string name="choose_folder">Wybierz</string>
   <string name="save_success">Zapisano pomyślnie</string>
   <string name="save_error">Nie udało się zapisać</string>
@@ -91,10 +83,8 @@
   <string name="select_image">Wybierz obraz</string>
   <string name="clear_cover">Wyczyść okładkę</string>
   <string name="play_now">Teraz odtwarzane: %s</string>
-  <string name="cache_size">%1$2.2f MB</string>
   <string name="confirm_clear_cache">Czy na pewno chcesz wyczyścić pamięć podręczną?</string>
   <string name="mylove_cant_edit">Lista „Moje ulubione” nie podlega edycji</string>
-  <string name="qq">QQ</string>
   <string name="wechat">WeChat</string>
   <string name="share">Udostępnij</string>
   <string name="timer">Zasypiaj przy muzyce</string>
@@ -161,7 +151,6 @@
   <string name="aplayer_lockscreen_tip">Okładka albumu jako tło ekranu blokady w stylu APlayer</string>
   <string name="system_lockscreen_tip">Okładka albumu jako tło ekranu blokady w stylu systemowym</string>
   <string name="lockscreen_off_tip">Ekran blokady nie będzie wyświetlał okładki albumu (niektóre funkcje będą niedostępne)</string>
-
   <string name="illegal_arg">Błąd parametrów</string>
   <string name="searching">Wyszukiwanie...</string>
   <string name="no_lrc">Brak tekstu utworu</string>
@@ -170,16 +159,12 @@
   <string name="please_wait">Proszę czekać...</string>
   <string name="setting">Ustawienia</string>
   <string name="reset">Resetuj</string>
-
   <string name="song_path">Ścieżka pliku: </string>
   <string name="song_name">Nazwa pliku: </string>
   <string name="file_size">Rozmiar: </string>
-  <string name="format">Format: </string>
   <string name="length">Długość: </string>
-  <string name="bitrate">Bitrate: </string>
   <string name="sample_rate">Próbkowanie: </string>
   <string name="song_name_input_hint">Nazwa utworu</string>
-  <string name="album_input_hint">Album</string>
   <string name="artist_input_hint">Wykonawca</string>
   <string name="album_artist_input_hint">Wykonawca albumu</string>
   <string name="composer_input_hint">Kompozytor</string>
@@ -188,7 +173,6 @@
   <string name="disc_number_input_hint">Numer płyty</string>
   <string name="genre_input_hint">Gatunek</string>
   <string name="lyrics_input_hint">Tekst utworu</string>
-
   <string name="play_failed">Nie można odtworzyć: %s</string>
   <string name="float_lrc">Tekst na pulpicie</string>
   <string name="closed_desktop_lrc">Tekst na pulpicie jest wyłączony</string>
@@ -239,12 +223,8 @@
   <string name="already_add_to_next_song">Dodano jako następny utwór</string>
   <string name="add_to_next_song">Odtwórz jako następny</string>
   <string name="delete_source">Usuń również plik źródłowy</string>
-  <string name="kugou">Kugou</string>
-  <string name="netease">Netease</string>
-  <string name="lastfm">LastFM</string>
   <string name="cancel_timer">Anuluj wyłącznik czasowy</string>
   <string name="start_timer">Uruchom wyłącznik czasowy</string>
-  <string name="album">Album</string>
   <string name="album_desc">Album (malejąco)</string>
   <string name="title">Tytuł</string>
   <string name="title_desc">Tytuł (malejąco)</string>
@@ -267,7 +247,6 @@
   <string name="playlist_import">Importuj playlistę</string>
   <string name="playlist_import_tip">Importuj playlistę z pliku zewnętrznego lub innych odtwarzaczy do istniejącej bądź nowej playlisty</string>
   <string name="import_fail">Import nie powiódł się: %s</string>
-  <string name="alipay">Alipay</string>
   <string name="cant_share_song">Nie udało się udostępnić tego pliku (problem jest nam znany)</string>
   <string name="play_breakpoint">Zapamiętaj pozycję odtwarzania</string>
   <string name="source_open_action">Po otwarciu folderu lub playlisty</string>
@@ -342,10 +321,8 @@
   <string name="follow_system">Zgodnie z systemem</string>
   <string name="black_theme">Czarny motyw</string>
   <string name="black_theme_tip">Używaj głębokiej czerni przy włączonym ciemnym motywie</string>
-
   <string name="select_language">Język</string>
   <string name="select_language_tips">Wymuś zmianę języka aplikacji APlayer</string>
-
   <string name="auto">Automatyczny</string>
   <string name="zh_simple">Chiński uproszczony</string>
   <string name="zh_traditional">Chiński tradycyjny</string>
@@ -353,12 +330,9 @@
   <string name="japanese">Japoński</string>
   <string name="polish">Polski</string>
   <string name="portuguese">Portugalski</string>
-
   <string name="bass_boost">Wzmocnienie basów</string>
-
   <string name="audio_focus">Ignoruj fokus audio</string>
   <string name="audio_focus_tip">Nie wstrzymuj odtwarzania po utracie fokusu audio</string>
-
   <string name="auto_play">Automatyczne odtwarzanie</string>
   <string name="auto_play_tip">Opcje automatycznego uruchamiania muzyki</string>
   <string name="auto_play_headset_plug">Wznów po podłączeniu słuchawek przewodowych/głośnika</string>
@@ -391,21 +365,14 @@
   <string name="cover_animation_desc_slice_stagger">Pionowe paski przesuwają się asynchronicznie, kończąc przejście.</string>
   <string name="cover_animation_dissolve_zoom">Rozmycie z przybliżeniem</string>
   <string name="cover_animation_desc_dissolve_zoom">Łagodne przenikanie połączone z lekkim oddaleniem obrazu.</string>
-
   <string name="song_list_select_title_format">Zaznaczone: %1$,d</string>
-
   <string name="grant_delete_permission_tip">Zezwól na usunięcie tego pliku multimedialnego</string>
-
   <string name="activity_not_found_tip">Nie znaleziono powiązanego działania (Activity)</string>
-
   <string name="webdav">WebDAV</string>
-  <string name="smb">SMB</string>
-
   <string name="alias">Nazwa (Alias)</string>
   <string name="account">Konto</string>
   <string name="pwd">Hasło</string>
   <string name="webdav_hint_server">Serwer</string>
-
   <string name="domain">Domena</string>
   <string name="can_t_be_empty">Pole %s nie może być puste</string>
   <string name="connect">Połącz</string>
@@ -418,7 +385,6 @@
   <string name="play_replay_gain">Wyrównywanie głośności</string>
   <string name="play_replay_gain_disabled">Wyłączone</string>
   <string name="play_replay_gain_disabled_tip">Wyłączone</string>
-  <string name="play_replay_gain_summary">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">Tryb Replay Gain</string>
   <string name="play_replay_gain_mode_track">Tryb utworu</string>
   <string name="play_replay_gain_mode_track_tip">Normalizuje głośność każdego utworu z osobna</string>
@@ -431,16 +397,13 @@
   <string name="play_replay_gain_preamp_tip">Wartość dodawana do zapisanego w tagach współczynnika ReplayGain</string>
   <string name="play_replay_gain_missing_gain">Domyślne wzmocnienie dla plików bez tagów</string>
   <string name="play_replay_gain_missing_gain_tip">Używane w przypadku plików audio pozbawionych tagów ReplayGain. Dodatnie wzmocnienie wymaga wyłączenia ochrony przed przesterowaniem.</string>
-
   <plurals name="song_num">
     <item quantity="one">%d utwór</item>
     <item quantity="few">%d utwory</item>
     <item quantity="many">%d utworów</item>
     <item quantity="other">%d utworu</item>
   </plurals>
-
   <!-- Details -->
-  <string name="artist_library_summary">%1$s · %2$s</string>
   <string name="detail_total_duration">Łączny czas · %1$s</string>
   <string name="detail_shuffle">Odtwarzaj losowo</string>
   <string name="detail_retry">Spróbuj ponownie</string>
@@ -450,11 +413,9 @@
     <item quantity="many">%d albumów</item>
     <item quantity="other">%d albumu</item>
   </plurals>
-
   <!-- Song menu -->
   <string name="go_to_artist">Przejdź do wykonawcy</string>
   <string name="go_to_album">Przejdź do albumu</string>
-
   <!-- Destructive remote file operations -->
   <string name="remote_confirm_delete_title">Usunąć z serwera zdalnego?</string>
   <string name="remote_confirm_delete_file">Usunąć plik &quot;%1$s&quot; z serwera zdalnego? Tej operacji nie można cofnąć.</string>
