@@ -1,7 +1,7 @@
 package remix.myplayer.lyric.provider.network
 
 import remix.myplayer.data.model.audio.Song
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import remix.myplayer.lyric.provider.ILyricsProvider
 import remix.myplayer.lyric.provider.ILyricsProvider.Companion.CANDIDATE_KEY_NUMBER
 import remix.myplayer.lyric.provider.LyricsResult
@@ -50,7 +50,7 @@ abstract class NetworkProvider<T> : ILyricsProvider {
           } else {
             lyric
           }
-          return LyricsResult(LrcParser.parse(combined), id)
+          return LyricsResult(LyricParser.parse(combined), id)
         }
       }
     }

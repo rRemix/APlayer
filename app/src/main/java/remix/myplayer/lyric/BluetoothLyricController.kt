@@ -25,8 +25,6 @@ import kotlinx.coroutines.launch
 import remix.myplayer.data.prefs.LyricPrefs
 import remix.myplayer.service.MusicServiceRemote
 import remix.myplayer.service.playback.MusicStateSource
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -163,39 +161,6 @@ class BluetoothLyricController @Inject constructor(
   private companion object {
     private const val BLUETOOTH_LYRIC_DEBOUNCE_MS = 100L
   }
-}
-
-private const val MAX_WHOLE_LRC_LENGTH = 64 * 1024
-
-internal fun formatWholeLrc(
-  lyrics: List<LyricLine>?,
-  offset: Long = 0L,
-  maxLength: Int = MAX_WHOLE_LRC_LENGTH
-): String? {
-  if (lyrics.isNullOrEmpty() || maxLength <= 0) return null
-  val sb = StringBuilder()
-  for (line in lyrics) {
-    val text = line.content
-      .replace('\r', ' ')
-      .replace('\n', ' ')
-      .trim()
-      .takeIf { it.isNotEmpty() }
-      ?: continue
-    val timeMs = (line.time - offset).coerceAtLeast(0L)
-    val minutes = TimeUnit.MILLISECONDS.toMinutes(timeMs)
-    val seconds = TimeUnit.MILLISECONDS.toSeconds(timeMs) - TimeUnit.MINUTES.toSeconds(minutes)
-    val centis = (timeMs % 1000) / 10
-    val formattedLine = String.format(Locale.US, "[%02d:%02d.%02d]%s", minutes, seconds, centis, text)
-    val needed = if (sb.isEmpty()) formattedLine.length else formattedLine.length + 1
-    if (sb.length + needed > maxLength) {
-      break
-    }
-    if (sb.isNotEmpty()) {
-      sb.append('\n')
-    }
-    sb.append(formattedLine)
-  }
-  return sb.takeIf { it.isNotEmpty() }?.toString()
 }
 
 private fun LyricLine?.toBluetoothLyricText(): String? {

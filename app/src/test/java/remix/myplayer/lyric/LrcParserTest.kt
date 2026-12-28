@@ -5,7 +5,7 @@ import org.junit.Test
 import java.nio.charset.Charset
 
 class LrcParserTest {
-  private fun parse(data: ByteArray) = LrcParser.parse(data).map { it.time to it.content }
+  private fun parse(data: ByteArray) = LyricParser.parse(data).map { it.time to it.content }
 
   @Test fun utf8WithEmojiIsDecoded() {
     val lyric = "[00:01.00]Good night 😴\n[00:02.50]I love you"

@@ -11,7 +11,7 @@ import okio.ByteString.Companion.toByteString
 import org.brotli.dec.BrotliInputStream
 import org.json.JSONArray
 import org.json.JSONObject
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import remix.myplayer.lyric.decrypt.QrcDecrypt.qrcDecrypt
 import timber.log.Timber
 import java.io.ByteArrayInputStream
@@ -668,7 +668,7 @@ class QQClient internal constructor(
       }
 
       // 行级时间戳（行头照样保留）
-      result.append("[").append(LrcParser.formatMs(startMs)).append("]")
+      result.append("[").append(LyricParser.formatMs(startMs)).append("]")
 
       // 词级(后缀): (offset,duration[,extra]) 紧随词后；offset 为绝对毫秒
       val tagPattern = Regex("""\((\d+),(?:\d+)(?:,\d+)?\)""")
@@ -676,7 +676,7 @@ class QQClient internal constructor(
       for (tag in tagPattern.findAll(content)) {
         val wordText = content.substring(last, tag.range.first)
         val wordOffsetAbs = tag.groupValues[1].toInt()
-        result.append("<").append(LrcParser.formatMs(wordOffsetAbs)).append(">")
+        result.append("<").append(LyricParser.formatMs(wordOffsetAbs)).append(">")
           .append(wordText)
         last = tag.range.last + 1
       }
@@ -712,7 +712,7 @@ class QQClient internal constructor(
         val startMs = lineMatch.groupValues[1].toInt()
         val content = lineMatch.groupValues[3]
 
-        result.append("[").append(LrcParser.formatMs(startMs)).append("]")
+        result.append("[").append(LyricParser.formatMs(startMs)).append("]")
 
         // 解析词内时间标签
         val wordPattern =
@@ -723,7 +723,7 @@ class QQClient internal constructor(
         for (wordMatch in wordMatches) {
           val wordStartMs = startMs + wordMatch.groupValues[1].toInt()
           val wordText = wordMatch.groupValues[3]
-          result.append("<").append(LrcParser.formatMs(wordStartMs)).append(">").append(wordText)
+          result.append("<").append(LyricParser.formatMs(wordStartMs)).append(">").append(wordText)
           hasWords = true
         }
 

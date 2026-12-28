@@ -6,9 +6,11 @@ import remix.myplayer.util.EncodingDetect
 import timber.log.Timber
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToLong
 
-object LrcParser {
+object LyricParser {
   private const val TAG = "LrcParser"
 
   // 增强型LRC：<mm:ss.xx>
@@ -225,6 +227,55 @@ object LrcParser {
     val seconds = totalSeconds % 60
     val hundredths = (ms % 1000) / 10
     return String.format("%02d:%02d.%02d", minutes, seconds, hundredths)
+  }
+
+  const val MAX_WHOLE_LRC_LENGTH = 64 * 1024
+
+  fun format(
+    lyrics: List<LyricLine>?,
+    offset: Long = 0L,
+    includeTranslation: Boolean = false,
+    maxLength: Int = Int.MAX_VALUE
+  ): String? {
+    if (lyrics.isNullOrEmpty() || maxLength <= 0) return null
+    val sb = StringBuilder()
+
+    fun appendLine(line: String): Boolean {
+      val needed = if (sb.isEmpty()) line.length else line.length + 1
+      if (sb.length + needed > maxLength) return false
+      if (sb.isNotEmpty()) sb.append('\n')
+      sb.append(line)
+      return true
+    }
+
+    for (line in lyrics) {
+      val text = line.content.sanitizeSingleLine() ?: continue
+      val timeTag = formatTimeTag((line.time - offset).coerceAtLeast(0L))
+      if (!appendLine("$timeTag$text")) break
+
+      if (includeTranslation) {
+        val translation = line.translation?.sanitizeSingleLine()
+        if (translation != null && !appendLine("$timeTag$translation")) {
+          break
+        }
+      }
+    }
+
+    return sb.takeIf { it.isNotEmpty() }?.toString()
+  }
+
+  private fun formatTimeTag(timeMs: Long): String {
+    val minutes = TimeUnit.MILLISECONDS.toMinutes(timeMs)
+    val seconds = TimeUnit.MILLISECONDS.toSeconds(timeMs) - TimeUnit.MINUTES.toSeconds(minutes)
+    val centis = (timeMs % 1000) / 10
+    return String.format(Locale.US, "[%02d:%02d.%02d]", minutes, seconds, centis)
+  }
+
+  private fun String.sanitizeSingleLine(): String? {
+    return replace('\r', ' ')
+      .replace('\n', ' ')
+      .trim()
+      .takeIf { it.isNotEmpty() }
   }
 
   /**

@@ -1,8 +1,6 @@
 package remix.myplayer.request.netease
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.provider.Settings
 import android.util.Base64
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.json.Json
@@ -12,7 +10,7 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import remix.myplayer.lyric.decrypt.NetEaseEapiCrypt.eapiParamsEncrypt
 import remix.myplayer.lyric.decrypt.NetEaseEapiCrypt.eapiResponseDecrypt
 import timber.log.Timber
@@ -259,13 +257,13 @@ class NetEaseClient @Inject constructor(
       val (startStr, _, content) = m.destructured
       val lineStartMs = startStr.toInt()
 
-      sb.append('[').append(LrcParser.formatMs(lineStartMs)).append(']').append(' ')
+      sb.append('[').append(LyricParser.formatMs(lineStartMs)).append(']').append(' ')
 
       var matchedAnyWord = false
       wordRegex.findAll(content).forEach { wm ->
         val wordStartMs = wm.groupValues[1].toInt()
         val wordContent = wm.groupValues[3]
-        sb.append('<').append(LrcParser.formatMs(wordStartMs)).append('>').append(wordContent)
+        sb.append('<').append(LyricParser.formatMs(wordStartMs)).append('>').append(wordContent)
         matchedAnyWord = true
       }
 

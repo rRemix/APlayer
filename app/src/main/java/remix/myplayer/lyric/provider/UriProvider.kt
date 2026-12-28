@@ -3,7 +3,7 @@ package remix.myplayer.lyric.provider
 import android.content.Context
 import android.net.Uri
 import remix.myplayer.data.model.audio.Song
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import timber.log.Timber
 
 class UriProvider(private val context: Context, private val uri: Uri) : ILyricsProvider {
@@ -21,7 +21,7 @@ class UriProvider(private val context: Context, private val uri: Uri) : ILyricsP
       Timber.v("Try open uri: $uri")
       context.contentResolver.openInputStream(uri)!!.run {
         try {
-          LyricsResult(LrcParser.parse(readBytes()), id)
+          LyricsResult(LyricParser.parse(readBytes()), id)
         } catch (t: Throwable) {
           throw t
         } finally {

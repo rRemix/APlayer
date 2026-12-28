@@ -453,7 +453,11 @@ class LyricManager @Inject constructor(
   var offset: Long = 0
     @UiThread set(value) {
       field = value
-      _wholeLyric.value = formatWholeLrc(lyrics, value)
+      _wholeLyric.value = LyricParser.format(
+        lyrics = lyrics,
+        offset = value,
+        maxLength = LyricParser.MAX_WHOLE_LRC_LENGTH
+      )
       launch(Dispatchers.IO) {
         updateProgress()
         lyricSearcher.saveOffset(MusicStateSource.currentPlaybackUiState.song, value)
@@ -515,10 +519,14 @@ class LyricManager @Inject constructor(
         _currentNextLyricsLine.value = CurrentNextLyricsLine.SEARCHING
         val s = lyricSearcher.getLyricsAndOffset(song, provider)
         ensureActive()
-        val merged = LrcParser.mergeTranslations(s.first, lyricPrefs.translationEnabled)
+        val merged = LyricParser.mergeTranslations(s.first, lyricPrefs.translationEnabled)
         lyrics = merged
         offset = s.second
-        _wholeLyric.value = formatWholeLrc(merged, s.second)
+        _wholeLyric.value = LyricParser.format(
+          lyrics = merged,
+          offset = s.second,
+          maxLength = LyricParser.MAX_WHOLE_LRC_LENGTH
+        )
       }
       updateProgress()
     }

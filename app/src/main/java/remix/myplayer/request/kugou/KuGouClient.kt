@@ -8,7 +8,7 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import remix.myplayer.lyric.decrypt.KuGouDecrypt.krcDecrypt
 import timber.log.Timber
 import java.security.MessageDigest
@@ -312,11 +312,11 @@ class KuGouClient @Inject constructor(
     // 原文增强LRC
     val sbOrig = StringBuilder()
     for (ln in origLines) {
-      sbOrig.append('[').append(LrcParser.formatMs(ln.start)).append(']').append(' ')
+      sbOrig.append('[').append(LyricParser.formatMs(ln.start)).append(']').append(' ')
       val hasWords = ln.words.any { it.text.isNotBlank() }
       if (hasWords) {
         ln.words.forEach { w ->
-          sbOrig.append('<').append(LrcParser.formatMs(w.start)).append('>').append(w.text)
+          sbOrig.append('<').append(LyricParser.formatMs(w.start)).append('>').append(w.text)
         }
       } else {
         sbOrig.append(ln.rawContent)
@@ -355,7 +355,7 @@ class KuGouClient @Inject constructor(
               val transLineArr = lyricContent.getJSONArray(idxInTrans)
               val transText = if (transLineArr.length() > 0) transLineArr.getString(0) else ""
               if (transText.isNotBlank()) {
-                sbTrans.append('[').append(LrcParser.formatMs(ln.start)).append(']').append(' ')
+                sbTrans.append('[').append(LyricParser.formatMs(ln.start)).append(']').append(' ')
                   .append(transText).append('\n')
               }
             }

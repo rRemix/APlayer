@@ -5,7 +5,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.misc.LyricOrder
 import remix.myplayer.helper.AudioTagFile
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import remix.myplayer.util.ext.checkWorkerThread
 import java.io.File
 import javax.inject.Inject
@@ -26,7 +26,7 @@ class EmbeddedProvider @Inject constructor(
       throw Exception("Field `LYRICS` doesn't exist or is empty")
     }
 
-    return LyricsResult(LrcParser.parse(lrc), id)
+    return LyricsResult(LyricParser.parse(lrc), id)
   }
 
   companion object {

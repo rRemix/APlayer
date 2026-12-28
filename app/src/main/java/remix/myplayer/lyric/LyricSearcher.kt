@@ -26,7 +26,8 @@ class LyricSearcher @Inject constructor(
   @param:ApplicationContext
   private val context: Context,
   private val lyricPrefs: LyricPrefs,
-  private val providers: Set<@JvmSuppressWildcards ILyricsProvider>
+  private val providers: Set<@JvmSuppressWildcards ILyricsProvider>,
+  private val lyricStorage: LyricStorage
 ) {
 
   private fun getCacheFile(storageKey: String, persistent: Boolean): File {
@@ -147,6 +148,7 @@ class LyricSearcher @Inject constructor(
         if (specifyProvider != null || ret.providerId != LyricOrder.Ignore.toString()) {
           // Fallback 到 ignored 可能是因为网络等问题，如果缓存将会导致以后需要手动点击才能获取到歌词
           saveLyrics(song, ret.data, specifyProvider != null)
+          lyricStorage.saveIfNeeded(song, ret, overwrite = specifyProvider != null)
         }
         return Pair(ret.data, 0)
       } catch (t: Throwable) {
@@ -176,7 +178,7 @@ class LyricSearcher @Inject constructor(
           song.album
         )
       )
-      val msg = (if (song.album.isNotBlank()) "%1\$s-%2\$s-%3\$s" else "%1\$s-%3\$s").format(
+      val msg = (if (song.album.isNotBlank()) $$"%1$s-%2$s-%3$s" else $$"%1$s-%3$s").format(
         buildValidFilename(song.artist, 8),
         buildValidFilename(song.album, 8),
         buildValidFilename(song.title, 16)

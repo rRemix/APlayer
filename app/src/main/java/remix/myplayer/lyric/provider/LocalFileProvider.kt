@@ -5,7 +5,7 @@ import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.misc.LyricOrder
-import remix.myplayer.lyric.LrcParser
+import remix.myplayer.lyric.LyricParser
 import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
@@ -24,7 +24,7 @@ class LocalFileProvider @Inject constructor(
   override suspend fun getLyrics(song: Song): LyricsResult {
     val path = getLocalLyricPath(song)
     if (path.isNotEmpty()) {
-      return LyricsResult(LrcParser.parse(File(path).readBytes()), id)
+      return LyricsResult(LyricParser.parse(File(path).readBytes()), id)
     }
 
     throw Exception("no lyric found by local file")
