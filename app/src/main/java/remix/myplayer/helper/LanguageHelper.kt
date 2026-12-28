@@ -16,6 +16,7 @@ object LanguageHelper {
   private const val ENGLISH = 3
   private const val JAPANESE = 4
   private const val POLISH = 5
+  private const val PORTUGUESE = 6
   var current = -1
 
   private var sLocal: Locale = Locale.getDefault()
@@ -51,6 +52,7 @@ object LanguageHelper {
       CHINESE_TRADITIONAL -> Locale.TRADITIONAL_CHINESE
       JAPANESE -> Locale.JAPANESE
       POLISH -> Locale.forLanguageTag("pl-PL")
+      PORTUGUESE -> Locale.forLanguageTag("pt-BR")
       else -> sLocal
     }
   }

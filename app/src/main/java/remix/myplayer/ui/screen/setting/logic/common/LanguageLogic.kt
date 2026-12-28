@@ -22,6 +22,7 @@ private val itemRes = listOf(
   R.string.english,
   R.string.japanese,
   R.string.polish,
+  R.string.portuguese,
 )
 @Composable
 fun LanguageLogic() {
