@@ -1,4 +1,5 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/rRemix/APlayer/blob/master/LICENSE)
+[![Crowdin](https://badges.crowdin.net/aplayer/localized.svg)](https://crowdin.com/project/aplayer)
 [![Telegram](https://img.shields.io/badge/Telegram-2CA5E0.svg?logo=telegram&style=flat-square)](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw "Join Telegram Group")
 
 
@@ -48,15 +49,27 @@ height="80">](https://apt.izzysoft.de/packages/remix.myplayer)
 - Auto scan media library or manual folder scan
 
 ## Thanks
-- [XXPermissions](https://github.com/getActivity/XXPermissions)
+- [AndroidX Media3](https://github.com/androidx/media)
+- [FFmpeg](https://ffmpeg.org/)
+- [Coil](https://github.com/coil-kt/coil)
 - [Retrofit](https://github.com/square/retrofit)
+- [TagLib for Android](https://github.com/Kyant0/taglib)
+- [sardine-android](https://github.com/thegrizzlylabs/sardine-android)
+- [libsmb2](https://github.com/sahlberg/libsmb2)
+- [Reorderable](https://github.com/Calvin-LL/Reorderable)
+- [Android-Image-Cropper](https://github.com/CanHub/Android-Image-Cropper)
+- [XXPermissions](https://github.com/getActivity/XXPermissions)
 - [Timber](https://github.com/JakeWharton/timber)
-- [Leakcanary](https://github.com/square/leakcanary)
-- [ImageCropper](https://github.com/CanHub/Android-Image-Cropper)
-- [TinyPinyin](https://github.com/promeG/TinyPinyin)
-- [TagLib for Android](https://github.com/rRemix/taglib)
+- [LeakCanary](https://github.com/square/leakcanary)
+- [Brotli](https://github.com/google/brotli)
 
-## Finally
-- Pull request is welcome
-- I'll be appreciate if you star
-- If you have any question,you can send email to rRemix.me@gmail.com,open an issue or join [tg group](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw)
+## Contributing & Community
+- Pull requests are welcome, and a star is always appreciated!
+- **Translation**: Help translate APlayer on [Crowdin](https://crowdin.com/project/aplayer)
+- **Community**: Join the [Telegram Group](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw)
+- **Feedback**: Open a [GitHub Issue](https://github.com/rRemix/APlayer/issues) or email rRemix.apps@gmail.com
+
+## Contributors
+<a href="https://github.com/rRemix/APlayer/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=rRemix/APlayer" alt="Contributors" />
+</a>

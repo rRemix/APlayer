@@ -226,7 +226,6 @@
   <string name="add_to_next_song">次に再生</string>
   <string name="delete_source">ソースファイルも削除</string>
   <string name="netease">NetEase</string>
-  <string name="lastfm">Last.fm</string>
   <string name="cancel_timer">スリープタイマーをキャンセル</string>
   <string name="start_timer">スリープタイマーを開始</string>
   <string name="album">アルバム</string>
@@ -385,7 +384,6 @@
   <string name="play_replay_gain">リプレイゲイン</string>
   <string name="play_replay_gain_disabled">オフ</string>
   <string name="play_replay_gain_disabled_tip">無効</string>
-  <string name="play_replay_gain_summary">%1$s・%2$s</string>
   <string name="play_replay_gain_mode">リプレイゲインモード</string>
   <string name="play_replay_gain_mode_track">トラックモード</string>
   <string name="play_replay_gain_mode_track_tip">各トラックの音量を個別にそろえます</string>

@@ -1,5 +1,4 @@
 <resources>
-  <string name="app_name">APlayer</string>
 
   <string name="tab_song">歌曲</string>
   <string name="tab_album">专辑</string>
@@ -25,7 +24,6 @@
   <string name="use_eq">使用均衡器</string>
   <string name="back">返回</string>
   <string name="about_feedback_title">意见与反馈</string>
-  <string name="about_github_title">GitHub</string>
   <string name="about_github_subtitle">查看源代码</string>
   <string name="about_release_title">历史版本</string>
   <string name="about_release_subtitle">查看所有已发布版本</string>
@@ -89,10 +87,8 @@
   <string name="save_error_arg">保存失败: %s</string>
   <string name="send_error">发送失败: %s</string>
   <string name="play_now">正在播放: %s</string>
-  <string name="cache_size">%1$2.2f MB</string>
   <string name="confirm_clear_cache">确认清除缓存？</string>
   <string name="mylove_cant_edit">我的收藏列表不可编辑</string>
-  <string name="qq">QQ</string>
   <string name="wechat">微信</string>
   <string name="share">分享</string>
   <string name="timer">伴着音乐入睡</string>
@@ -239,7 +235,6 @@
   <string name="delete_source">同时删除源文件</string>
   <string name="kugou">酷狗</string>
   <string name="netease">网易</string>
-  <string name="lastfm">LastFM</string>
   <string name="cancel_timer">取消计时</string>
   <string name="start_timer">开始计时</string>
   <string name="album">专辑</string>
@@ -286,7 +281,6 @@
   <string name="load_remote_embedded_cover_tips">开启后将从远程音频文件读取内嵌封面，首次加载可能较慢</string>
   <string name="thank_you">感谢您的支持!</string>
   <string name="payment_failure">支付失败</string>
-  <string name="paypal">Paypal</string>
   <string name="exit">退出</string>
   <string name="plz_set_default_time">请先设置默认时间</string>
   <string name="app_widget_big_name">APlayer-大尺寸</string>
@@ -396,7 +390,6 @@
 
   <string name="activity_not_found_tip">找不到对应 Activity</string>
 
-  <string name="webdav">WebDav</string>
 
   <string name="alias">别名</string>
   <string name="account">账户</string>
@@ -418,7 +411,6 @@
   <string name="play_replay_gain">回放增益</string>
   <string name="play_replay_gain_disabled">关闭</string>
   <string name="play_replay_gain_disabled_tip">已关闭</string>
-  <string name="play_replay_gain_summary">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">回放增益模式</string>
   <string name="play_replay_gain_mode_track">音轨模式</string>
   <string name="play_replay_gain_mode_track_tip">分别统一每首歌曲的响度</string>
@@ -440,7 +432,6 @@
   <string name="clear_cover">清除封面</string>
 
   <!-- Details -->
-  <string name="artist_library_summary">%1$s · %2$s</string>
   <string name="detail_total_duration">总时长 · %1$s</string>
   <string name="detail_shuffle">随机播放</string>
   <string name="detail_retry">重试</string>

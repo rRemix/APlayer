@@ -1,4 +1,5 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://github.com/rRemix/APlayer/blob/master/LICENSE)
+[![Crowdin](https://badges.crowdin.net/aplayer/localized.svg)](https://crowdin.com/project/aplayer)
 [![Telegram](https://img.shields.io/badge/Telegram-2CA5E0.svg?logo=telegram&style=flat-square)](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw "Join Telegram Group")
 
 # [English](/README.md)
@@ -49,16 +50,29 @@ height="80">](https://apt.izzysoft.de/packages/remix.myplayer)
 
 
 ## 感谢
-- [XXPermissions](https://github.com/getActivity/XXPermissions)
+- [AndroidX Media3](https://github.com/androidx/media)
+- [FFmpeg](https://ffmpeg.org/)
+- [Coil](https://github.com/coil-kt/coil)
 - [Retrofit](https://github.com/square/retrofit)
+- [TagLib for Android](https://github.com/Kyant0/taglib)
+- [sardine-android](https://github.com/thegrizzlylabs/sardine-android)
+- [libsmb2](https://github.com/sahlberg/libsmb2)
+- [Reorderable](https://github.com/Calvin-LL/Reorderable)
+- [Android-Image-Cropper](https://github.com/CanHub/Android-Image-Cropper)
+- [XXPermissions](https://github.com/getActivity/XXPermissions)
 - [Timber](https://github.com/JakeWharton/timber)
-- [Leakcanary](https://github.com/square/leakcanary)
-- [ImageCropper](https://github.com/CanHub/Android-Image-Cropper)
-- [TinyPinyin](https://github.com/promeG/TinyPinyin)
-- [TagLib for Android](https://github.com/rRemix/taglib)
+- [LeakCanary](https://github.com/square/leakcanary)
+- [Brotli](https://github.com/google/brotli)
 
 
-## 最后
-- 如果喜欢或者能给你提供帮助，欢迎Star
-- 因为是刚学安卓的时候就开始做了，很多代码待完善或者重构，还有一些待开发的功能，欢迎Pull Request
-- 有任何问题可以发邮件到我的邮箱: rRemix.me@gmail.com,或者加[tg群](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw)
+## 参与贡献与交流
+- 如果喜欢或者能给你提供帮助，欢迎 Star
+- 欢迎提交 Pull Request 一起完善功能与代码
+- **翻译贡献**：欢迎在 [Crowdin](https://crowdin.com/project/aplayer) 上帮助翻译 APlayer
+- **社区交流**：欢迎加入 [Telegram 群组](https://t.me/joinchat/PqrPPBbM4poRPDH7qnXxLw)
+- **问题反馈**：可以提交 [GitHub Issue](https://github.com/rRemix/APlayer/issues) 或发送邮件至 rRemix.apps@gmail.com
+
+## 贡献者
+<a href="https://github.com/rRemix/APlayer/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=rRemix/APlayer" alt="Contributors" />
+</a>
