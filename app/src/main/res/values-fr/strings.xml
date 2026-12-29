@@ -1,6 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name" translatable="false">APlayer</string>
-
   <string name="tab_song">Morceaux</string>
   <string name="tab_album">Albums</string>
   <string name="tab_artist">Artistes</string>
@@ -8,12 +7,10 @@
   <string name="tab_folder">Dossiers</string>
   <string name="tab_genre">Genres</string>
   <string name="tab_remote">À distance</string>
-
   <string name="drawer_song">Bibliothèque de morceaux</string>
   <string name="drawer_recently_add">Ajouts récents</string>
   <string name="drawer_setting">Paramètres</string>
   <string name="drawer_history">Historique de lecture</string>
-
   <string name="about">À propos d&apos;APlayer</string>
   <string name="model_random">Lecture aléatoire</string>
   <string name="model_repeat">Répéter</string>
@@ -25,7 +22,6 @@
   <string name="use_eq">Utiliser l&apos;égaliseur</string>
   <string name="back">Retour</string>
   <string name="about_feedback_title">Avis et retours</string>
-  <string name="about_github_title" translatable="false">GitHub</string>
   <string name="about_github_subtitle">Afficher le code source</string>
   <string name="about_release_title">Historique des versions</string>
   <string name="about_release_subtitle">Parcourir toutes les versions publiées</string>
@@ -50,12 +46,10 @@
   <string name="playlist_already_exist">La playlist existe déjà</string>
   <string name="more">Plus</string>
   <string name="select_all">Tout sélectionner</string>
-
   <string name="add_to_playlist">Ajouter à la playlist</string>
   <string name="add_song_playlist_success">Ajout de %1$d morceaux à %2$s</string>
   <string name="add_song_playqueue_success">Ajout de %1$d morceaux à la file de lecture</string>
   <string name="add_song_playlist_error">Impossible d&apos;ajouter les morceaux à la playlist</string>
-
   <string name="delete_success">Suppression réussie</string>
   <string name="delete_error">Échec de la suppression</string>
   <string name="set_ringtone_success">Défini comme sonnerie</string>
@@ -78,11 +72,9 @@
   <string name="create_playlist">Créer une playlist…</string>
   <string name="use_system_color">Utiliser la couleur d&apos;arrière-plan du système</string>
   <string name="use_black_color">Utiliser un arrière-plan noir</string>
-
   <string name="play_queue">File de lecture (%d)</string>
   <string name="choose_song">Choisir des morceaux</string>
   <string name="choose_no_song">Aucun morceau sélectionné</string>
-
   <string name="choose_folder">Choisir</string>
   <string name="save_success">Enregistrement réussi</string>
   <string name="save_error">Échec de l&apos;enregistrement</string>
@@ -91,17 +83,15 @@
   <string name="select_image">Sélectionner une image</string>
   <string name="clear_cover">Effacer la pochette</string>
   <string name="play_now">Lecture en cours : %s</string>
-  <string name="cache_size" translatable="false">%1$2.2f MB</string>
   <string name="confirm_clear_cache">Confirmer l&apos;effacement du cache ?</string>
   <string name="mylove_cant_edit">Mes favoris ne sont pas modifiables</string>
-  <string name="qq" translatable="false">QQ</string>
   <string name="wechat">WeChat</string>
   <string name="share">Partager</string>
   <string name="timer">S&apos;endormir en musique</string>
   <string name="as_default">Définir par défaut</string>
   <string name="close">Fermer</string>
-  <string name="timer_default_info_title">"Minuterie de veille" (Définir une durée par défaut pour fermer l&apos;application)</string>
-  <string name="timer_default_info_content">"Minuterie de veille" *Après avoir choisi la durée par défaut, appuyer sur l&apos;icône activera ou désactivera directement le compte à rebours. \n\nPour modifier la valeur définie par défaut, appuyez deux fois sur l&apos;icône.</string>
+  <string name="timer_default_info_title">\"Minuterie de veille\" (Définir une durée par défaut pour fermer l&apos;application)</string>
+  <string name="timer_default_info_content">\"Minuterie de veille\" *Après avoir choisi la durée par défaut, appuyer sur l&apos;icône activera ou désactivera directement le compte à rebours. \n\nPour modifier la valeur définie par défaut, appuyez deux fois sur l&apos;icône.</string>
   <string name="timer_pending_close">Lire le dernier morceau jusqu&apos;à la fin</string>
   <string name="set_filter_size">Exclure les fichiers très courts</string>
   <string name="delete">Supprimer</string>
@@ -163,7 +153,6 @@
   <string name="aplayer_lockscreen_tip">Pochette d&apos;album en arrière-plan de l&apos;écran de verrouillage, style APlayer</string>
   <string name="system_lockscreen_tip">Pochette d&apos;album en arrière-plan de l&apos;écran de verrouillage, style système</string>
   <string name="lockscreen_off_tip">L&apos;écran de verrouillage n&apos;affichera pas la pochette d&apos;album (certaines fonctionnalités seront indisponibles)</string>
-
   <string name="illegal_arg">Erreur de paramètres</string>
   <string name="searching">Recherche en cours</string>
   <string name="no_lrc">Aucune parole</string>
@@ -172,7 +161,6 @@
   <string name="please_wait">Veuillez patienter</string>
   <string name="setting">Paramètres</string>
   <string name="reset">Réinitialiser</string>
-
   <string name="song_path">Chemin du fichier : </string>
   <string name="song_name">Nom du fichier : </string>
   <string name="file_size">Taille : </string>
@@ -190,7 +178,6 @@
   <string name="disc_number_input_hint">Numéro de disque</string>
   <string name="genre_input_hint">Genre</string>
   <string name="lyrics_input_hint">Paroles</string>
-
   <string name="play_failed">Lecture impossible : %s</string>
   <string name="float_lrc">Paroles flottantes</string>
   <string name="closed_desktop_lrc">Paroles flottantes désactivées</string>
@@ -245,7 +232,6 @@
   <string name="delete_source">Supprimer également le fichier source</string>
   <string name="kugou">Kugou</string>
   <string name="netease">Netease</string>
-  <string name="lastfm" translatable="false">Last.fm</string>
   <string name="cancel_timer">Annuler la minuterie de veille</string>
   <string name="start_timer">Démarrer la minuterie de veille</string>
   <string name="album">Album</string>
@@ -292,7 +278,6 @@
   <string name="load_remote_embedded_cover_tips">Lire les pochettes intégrées des fichiers audio distants. Le chargement initial peut être plus long</string>
   <string name="thank_you">Merci !</string>
   <string name="payment_failure">Échec du paiement</string>
-  <string name="paypal" translatable="false">PayPal</string>
   <string name="exit">Quitter</string>
   <string name="plz_set_default_time">Veuillez d&apos;abord définir une durée par défaut</string>
   <string name="app_widget_big_name">APlayer – Grand</string>
@@ -346,23 +331,18 @@
   <string name="follow_system">Suivre le système</string>
   <string name="black_theme">Thème noir</string>
   <string name="black_theme_tip">Utiliser le thème noir pur lorsque le thème sombre est activé</string>
-
   <string name="select_language">Langue</string>
   <string name="select_language_tips">Forcer le changement de langue d&apos;APlayer</string>
-
-  <string name="auto">Auto</string>
+  <string name="auto">Automatique</string>
   <string name="zh_simple">Chinois simplifié</string>
   <string name="zh_traditional">Chinois traditionnel</string>
   <string name="english">Anglais</string>
   <string name="japanese">Japonais</string>
   <string name="polish">Polonais</string>
   <string name="portuguese">Portugais</string>
-
   <string name="bass_boost">Amplification des basses</string>
-
   <string name="audio_focus">Ignorer le focus audio</string>
   <string name="audio_focus_tip">Ne pas mettre la musique en pause lors de la perte du focus audio</string>
-
   <string name="auto_play">Lecture automatique</string>
   <string name="auto_play_tip">Option de lecture automatique</string>
   <string name="auto_play_headset_plug">Reprendre à la connexion d&apos;un casque ou haut-parleur filaire</string>
@@ -395,21 +375,13 @@
   <string name="cover_animation_desc_slice_stagger">Des tranches verticales se décalent progressivement pour terminer la transition.</string>
   <string name="cover_animation_dissolve_zoom">Fondu avec zoom</string>
   <string name="cover_animation_desc_dissolve_zoom">Fondu doux accompagné d&apos;un léger dézoom.</string>
-
   <string name="song_list_select_title_format">%1$,d sélectionné(s)</string>
-
   <string name="grant_delete_permission_tip">Veuillez accorder l&apos;autorisation de supprimer le fichier multimédia</string>
-
   <string name="activity_not_found_tip">Activité introuvable</string>
-
-  <string name="webdav" translatable="false">WebDAV</string>
-  <string name="smb" translatable="false">SMB</string>
-
   <string name="alias">Alias</string>
   <string name="account">Compte</string>
   <string name="pwd">Mot de passe</string>
   <string name="webdav_hint_server">Serveur</string>
-
   <string name="domain">Domaine</string>
   <string name="can_t_be_empty">%s ne peut pas être vide</string>
   <string name="connect">Se connecter</string>
@@ -427,7 +399,6 @@
   <string name="play_replay_gain">ReplayGain</string>
   <string name="play_replay_gain_disabled">Désactivé</string>
   <string name="play_replay_gain_disabled_tip">Désactivé</string>
-  <string name="play_replay_gain_summary" translatable="false">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">Mode ReplayGain</string>
   <string name="play_replay_gain_mode_track">Mode piste</string>
   <string name="play_replay_gain_mode_track_tip">Normaliser chaque piste individuellement</string>
@@ -440,14 +411,11 @@
   <string name="play_replay_gain_preamp_tip">Ajoutée à la valeur ReplayGain des fichiers audio tagués</string>
   <string name="play_replay_gain_missing_gain">Gain par défaut pour l&apos;audio non tagué</string>
   <string name="play_replay_gain_missing_gain_tip">Utilisé pour les fichiers audio sans tags ReplayGain. Un gain positif nécessite la désactivation de la protection contre la saturation.</string>
-
   <plurals name="song_num">
     <item quantity="one">%d morceau</item>
     <item quantity="other">%d morceaux</item>
   </plurals>
-
   <!-- Details -->
-  <string name="artist_library_summary" translatable="false">%1$s · %2$s</string>
   <string name="detail_total_duration">Durée totale · %1$s</string>
   <string name="detail_shuffle">Aléatoire</string>
   <string name="detail_retry">Réessayer</string>
@@ -455,11 +423,9 @@
     <item quantity="one">%d album</item>
     <item quantity="other">%d albums</item>
   </plurals>
-
   <!-- Song menu -->
   <string name="go_to_artist">Aller à l&apos;artiste</string>
   <string name="go_to_album">Aller à l&apos;album</string>
-
   <!-- Destructive remote file operations -->
   <string name="remote_confirm_delete_title">Supprimer du serveur distant ?</string>
   <string name="remote_confirm_delete_file">Supprimer &quot;%1$s&quot; du serveur distant ? Cette action est irréversible.</string>
