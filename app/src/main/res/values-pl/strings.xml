@@ -102,7 +102,6 @@
   <string name="song_detail">Szczegóły utworu</string>
   <string name="song_edit">Edytor tagów</string>
   <string name="common">Ogólne</string>
-  <string name="setting_common_desc">Skanowanie, język i ogólne zachowanie</string>
   <string name="ui_font_size">Rozmiar czcionki interfejsu</string>
   <string name="ui_font_size_preview">Tekst podglądu</string>
   <string name="lrc">Teksty utworów</string>
@@ -116,14 +115,12 @@
   <string name="navigation_is_show">Koloruj pasek nawigacji</string>
   <string name="shake">Potrząśnij</string>
   <string name="shake_tip">Potrząśnij, aby zmienić utwór</string>
-  <string name="color">Kolory</string>
   <string name="setting_color_desc">Kolory motywu i wygląd</string>
   <string name="setting_play_desc">Odtwarzanie, ostrość audio i wyciszanie</string>
   <string name="audio_decoder_mode">Dekoder audio</string>
   <string name="audio_decoder_mode_tip">Jeśli niektóre utwory nie odtwarzają się prawidłowo, spróbuj przełączyć na „Użyj FFmpeg” i zrestartuj aplikację</string>
   <string name="audio_decoder_mode_default">Domyślny</string>
   <string name="audio_decoder_mode_ffmpeg">Użyj FFmpeg</string>
-  <string name="setting_library_desc">Wyświetlanie i sortowanie biblioteki</string>
   <string name="setting_playing_screen_desc">Układ i zachowanie ekranu odtwarzania</string>
   <string name="setting_cover_desc">Opcje pobierania grafik i okładek</string>
   <string name="setting_notification_desc">Styl powiadomień i elementy sterujące</string>
@@ -267,7 +264,6 @@
   <string name="load_remote_embedded_cover_tips">Odczytuj okładki osadzone w zdalnych plikach audio. Pierwsze wczytywanie może potrwać dłużej</string>
   <string name="thank_you">Dziękujemy!</string>
   <string name="payment_failure">Błąd płatności</string>
-  <string name="paypal">PayPal</string>
   <string name="exit">Wyjdź</string>
   <string name="plz_set_default_time">Najpierw ustaw domyślny czas</string>
   <string name="app_widget_big_name">APlayer – Duży</string>
@@ -368,7 +364,6 @@
   <string name="song_list_select_title_format">Zaznaczone: %1$,d</string>
   <string name="grant_delete_permission_tip">Zezwól na usunięcie tego pliku multimedialnego</string>
   <string name="activity_not_found_tip">Nie znaleziono powiązanego działania (Activity)</string>
-  <string name="webdav">WebDAV</string>
   <string name="alias">Nazwa (Alias)</string>
   <string name="account">Konto</string>
   <string name="pwd">Hasło</string>

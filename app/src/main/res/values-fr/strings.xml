@@ -1,6 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name" translatable="false">APlayer</string>
-
   <string name="tab_song">Morceaux</string>
   <string name="tab_album">Albums</string>
   <string name="tab_artist">Artistes</string>
@@ -8,24 +7,21 @@
   <string name="tab_folder">Dossiers</string>
   <string name="tab_genre">Genres</string>
   <string name="tab_remote">À distance</string>
-
   <string name="drawer_song">Bibliothèque de morceaux</string>
   <string name="drawer_recently_add">Ajouts récents</string>
   <string name="drawer_setting">Paramètres</string>
   <string name="drawer_history">Historique de lecture</string>
-
-  <string name="about">À propos d&apos;APlayer</string>
+  <string name="about">À propos d\'APlayer</string>
   <string name="model_random">Lecture aléatoire</string>
   <string name="model_repeat">Répéter</string>
   <string name="model_normal">En boucle</string>
   <string name="unknown_song">Morceau inconnu</string>
   <string name="unknown_artist">Artiste inconnu</string>
   <string name="unknown_album">Album inconnu</string>
-  <string name="eq_initial_failed">Échec de l&apos;initialisation de l&apos;égaliseur</string>
-  <string name="use_eq">Utiliser l&apos;égaliseur</string>
+  <string name="eq_initial_failed">Échec de l\'initialisation de l\'égaliseur</string>
+  <string name="use_eq">Utiliser l\'égaliseur</string>
   <string name="back">Retour</string>
   <string name="about_feedback_title">Avis et retours</string>
-  <string name="about_github_title" translatable="false">GitHub</string>
   <string name="about_github_subtitle">Afficher le code source</string>
   <string name="about_release_title">Historique des versions</string>
   <string name="about_release_subtitle">Parcourir toutes les versions publiées</string>
@@ -33,7 +29,7 @@
   <string name="about_share_subtitle">Partager avec des amis</string>
   <string name="about_privacy_title">Politique de confidentialité</string>
   <string name="about_privacy_subtitle">Lire notre politique de confidentialité</string>
-  <string name="about_rate_title">Noter l&apos;application</string>
+  <string name="about_rate_title">Noter l\'application</string>
   <string name="about_rate_subtitle">Attribuez-nous 5 étoiles</string>
   <string name="about_share_message">Découvrez APlayer, un excellent lecteur audio ! %1$s</string>
   <string name="about_share_chooser">Partager APlayer</string>
@@ -46,29 +42,27 @@
   <string name="new_playlist">Créer une nouvelle playlist</string>
   <string name="create">Créer</string>
   <string name="input_playlist_name">Veuillez saisir le nom de la playlist</string>
-  <string name="song_lose_effect">Le morceau actuel n&apos;est pas disponible</string>
+  <string name="song_lose_effect">Le morceau actuel n\'est pas disponible</string>
   <string name="playlist_already_exist">La playlist existe déjà</string>
   <string name="more">Plus</string>
   <string name="select_all">Tout sélectionner</string>
-
   <string name="add_to_playlist">Ajouter à la playlist</string>
   <string name="add_song_playlist_success">Ajout de %1$d morceaux à %2$s</string>
   <string name="add_song_playqueue_success">Ajout de %1$d morceaux à la file de lecture</string>
-  <string name="add_song_playlist_error">Impossible d&apos;ajouter les morceaux à la playlist</string>
-
+  <string name="add_song_playlist_error">Impossible d\'ajouter les morceaux à la playlist</string>
   <string name="delete_success">Suppression réussie</string>
   <string name="delete_error">Échec de la suppression</string>
   <string name="set_ringtone_success">Défini comme sonnerie</string>
   <string name="set_ringtone_error">Impossible de définir comme sonnerie</string>
   <string name="set_success">Défini avec succès</string>
-  <string name="plz_set_correct_time">Veuillez régler l&apos;heure correctement</string>
+  <string name="plz_set_correct_time">Veuillez régler l\'heure correctement</string>
   <string name="cancel_success">Annulation réussie</string>
   <string name="play_random">Tout lire en aléatoire (%d)</string>
   <string name="library_layout">Disposition</string>
   <string name="library_one_column">Liste</string>
   <string name="library_grid_columns">Grille · %d colonnes</string>
   <string name="search_hint">Rechercher un morceau, un artiste, un album</string>
-  <string name="search_playback_action">Lors de l&apos;appui sur un morceau</string>
+  <string name="search_playback_action">Lors de l\'appui sur un morceau</string>
   <string name="play_all">Tout lire</string>
   <string name="search_play_description">Conserver la file, insérer ce morceau en suivant et le lire maintenant</string>
   <string name="search_play_all_description">Remplacer la file par tous les résultats de recherche et lire à partir de ce morceau</string>
@@ -76,33 +70,29 @@
   <string name="songs_already_in_queue">Les morceaux sont déjà dans la file de lecture</string>
   <string name="no_search_result">Aucun résultat</string>
   <string name="create_playlist">Créer une playlist…</string>
-  <string name="use_system_color">Utiliser la couleur d&apos;arrière-plan du système</string>
+  <string name="use_system_color">Utiliser la couleur d\'arrière-plan du système</string>
   <string name="use_black_color">Utiliser un arrière-plan noir</string>
-
   <string name="play_queue">File de lecture (%d)</string>
   <string name="choose_song">Choisir des morceaux</string>
   <string name="choose_no_song">Aucun morceau sélectionné</string>
-
   <string name="choose_folder">Choisir</string>
   <string name="save_success">Enregistrement réussi</string>
-  <string name="save_error">Échec de l&apos;enregistrement</string>
-  <string name="save_error_arg">Échec de l&apos;enregistrement : %s</string>
-  <string name="send_error">Échec de l&apos;envoi : %s</string>
+  <string name="save_error">Échec de l\'enregistrement</string>
+  <string name="save_error_arg">Échec de l\'enregistrement : %s</string>
+  <string name="send_error">Échec de l\'envoi : %s</string>
   <string name="select_image">Sélectionner une image</string>
   <string name="clear_cover">Effacer la pochette</string>
   <string name="play_now">Lecture en cours : %s</string>
-  <string name="cache_size" translatable="false">%1$2.2f MB</string>
-  <string name="confirm_clear_cache">Confirmer l&apos;effacement du cache ?</string>
+  <string name="confirm_clear_cache">Confirmer l\'effacement du cache ?</string>
   <string name="mylove_cant_edit">Mes favoris ne sont pas modifiables</string>
-  <string name="qq" translatable="false">QQ</string>
   <string name="wechat">WeChat</string>
   <string name="share">Partager</string>
-  <string name="timer">S&apos;endormir en musique</string>
+  <string name="timer">S\'endormir en musique</string>
   <string name="as_default">Définir par défaut</string>
   <string name="close">Fermer</string>
-  <string name="timer_default_info_title">"Minuterie de veille" (Définir une durée par défaut pour fermer l&apos;application)</string>
-  <string name="timer_default_info_content">"Minuterie de veille" *Après avoir choisi la durée par défaut, appuyer sur l&apos;icône activera ou désactivera directement le compte à rebours. \n\nPour modifier la valeur définie par défaut, appuyez deux fois sur l&apos;icône.</string>
-  <string name="timer_pending_close">Lire le dernier morceau jusqu&apos;à la fin</string>
+  <string name="timer_default_info_title">\"Minuterie de veille\" (Définir une durée par défaut pour fermer l\'application)</string>
+  <string name="timer_default_info_content">\"Minuterie de veille\" *Après avoir choisi la durée par défaut, appuyer sur l\'icône activera ou désactivera directement le compte à rebours. \n\nPour modifier la valeur définie par défaut, appuyez deux fois sur l\'icône.</string>
+  <string name="timer_pending_close">Lire le dernier morceau jusqu\'à la fin</string>
   <string name="set_filter_size">Exclure les fichiers très courts</string>
   <string name="delete">Supprimer</string>
   <string name="ring">Sonnerie</string>
@@ -113,12 +103,12 @@
   <string name="song_edit">Éditeur de tags</string>
   <string name="common">Général</string>
   <string name="setting_common_desc">Langue, taille de police et import/export de playlists</string>
-  <string name="ui_font_size">Taille de police de l&apos;interface</string>
-  <string name="ui_font_size_preview">Texte d&apos;aperçu</string>
+  <string name="ui_font_size">Taille de police de l\'interface</string>
+  <string name="ui_font_size_preview">Texte d\'aperçu</string>
   <string name="lrc">Paroles</string>
-  <string name="setting_lyric_desc">Bureau, barre d&apos;état et source des paroles</string>
+  <string name="setting_lyric_desc">Bureau, barre d\'état et source des paroles</string>
   <string name="music_filter">Filtre</string>
-  <string name="lockscreen_show">Paramètres de l&apos;écran de verrouillage</string>
+  <string name="lockscreen_show">Paramètres de l\'écran de verrouillage</string>
   <string name="manual_scan">Analyse manuelle</string>
   <string name="lrc_priority">Priorité de recherche des paroles</string>
   <string name="lrc_priority_tip">Configurer la priorité de recherche des paroles (appui long et glisser pour trier)</string>
@@ -127,24 +117,24 @@
   <string name="shake">Secouer</string>
   <string name="shake_tip">Secouer pour changer de morceau</string>
   <string name="predictive_back">Animation de retour prédictive</string>
-  <string name="predictive_back_tip">Aperçu de l&apos;écran précédent lors du balayage arrière</string>
+  <string name="predictive_back_tip">Aperçu de l\'écran précédent lors du balayage arrière</string>
   <string name="color">Apparence</string>
   <string name="setting_color_desc">Couleurs du thème et apparence</string>
   <string name="setting_play_desc">Lecture, focus audio et fondu</string>
   <string name="audio_decoder_mode">Décodeur audio</string>
-  <string name="audio_decoder_mode_tip">Si certains morceaux se lisent anormalement, essayez de passer sur « Utiliser FFmpeg » et redémarrez l&apos;application</string>
+  <string name="audio_decoder_mode_tip">Si certains morceaux se lisent anormalement, essayez de passer sur « Utiliser FFmpeg » et redémarrez l\'application</string>
   <string name="audio_decoder_mode_default">Par défaut</string>
   <string name="audio_decoder_mode_ffmpeg">Utiliser FFmpeg</string>
   <string name="setting_library_desc">Affichage de la bibliothèque, analyse et filtrage</string>
-  <string name="setting_playing_screen_desc">Disposition et comportement de l&apos;écran de lecture</string>
+  <string name="setting_playing_screen_desc">Disposition et comportement de l\'écran de lecture</string>
   <string name="setting_cover_desc">Illustrations et options de téléchargement des pochettes</string>
   <string name="setting_notification_desc">Style et contrôles des notifications</string>
   <string name="primary_color">Couleur principale</string>
   <string name="primary_color_tip">Couleur principale pour toutes les pages</string>
   <string name="notify_bg_color">Couleur de base de la barre de notification</string>
-  <string name="notify_bg_color_info">Couleur d&apos;arrière-plan de la notification</string>
+  <string name="notify_bg_color_info">Couleur d\'arrière-plan de la notification</string>
   <string name="other">Autres</string>
-  <string name="setting_other_desc">Égaliseur, mises à jour et informations sur l&apos;application</string>
+  <string name="setting_other_desc">Égaliseur, mises à jour et informations sur l\'application</string>
   <string name="eq_setting">Égaliseur</string>
   <string name="about_info">À propos</string>
   <string name="check_update">Rechercher des mises à jour</string>
@@ -160,10 +150,9 @@
   <string name="collect">Ajouter à mes favoris</string>
   <string name="aplayer_lockscreen">Écran de verrouillage APlayer</string>
   <string name="system_lockscreen">Écran de verrouillage système</string>
-  <string name="aplayer_lockscreen_tip">Pochette d&apos;album en arrière-plan de l&apos;écran de verrouillage, style APlayer</string>
-  <string name="system_lockscreen_tip">Pochette d&apos;album en arrière-plan de l&apos;écran de verrouillage, style système</string>
-  <string name="lockscreen_off_tip">L&apos;écran de verrouillage n&apos;affichera pas la pochette d&apos;album (certaines fonctionnalités seront indisponibles)</string>
-
+  <string name="aplayer_lockscreen_tip">Pochette d\'album en arrière-plan de l\'écran de verrouillage, style APlayer</string>
+  <string name="system_lockscreen_tip">Pochette d\'album en arrière-plan de l\'écran de verrouillage, style système</string>
+  <string name="lockscreen_off_tip">L\'écran de verrouillage n\'affichera pas la pochette d\'album (certaines fonctionnalités seront indisponibles)</string>
   <string name="illegal_arg">Erreur de paramètres</string>
   <string name="searching">Recherche en cours</string>
   <string name="no_lrc">Aucune parole</string>
@@ -172,30 +161,28 @@
   <string name="please_wait">Veuillez patienter</string>
   <string name="setting">Paramètres</string>
   <string name="reset">Réinitialiser</string>
-
   <string name="song_path">Chemin du fichier : </string>
   <string name="song_name">Nom du fichier : </string>
   <string name="file_size">Taille : </string>
   <string name="format">Format : </string>
   <string name="length">Durée : </string>
   <string name="bitrate">Débit binaire : </string>
-  <string name="sample_rate">Fréquence d&apos;échantillonnage : </string>
+  <string name="sample_rate">Fréquence d\'échantillonnage : </string>
   <string name="song_name_input_hint">Nom du morceau</string>
   <string name="album_input_hint">Album</string>
   <string name="artist_input_hint">Artiste</string>
-  <string name="album_artist_input_hint">Artiste de l&apos;album</string>
+  <string name="album_artist_input_hint">Artiste de l\'album</string>
   <string name="composer_input_hint">Compositeur</string>
   <string name="year_input_hint">Année</string>
   <string name="track_number_input_hint">Numéro de piste</string>
   <string name="disc_number_input_hint">Numéro de disque</string>
   <string name="genre_input_hint">Genre</string>
   <string name="lyrics_input_hint">Paroles</string>
-
   <string name="play_failed">Lecture impossible : %s</string>
   <string name="float_lrc">Paroles flottantes</string>
   <string name="closed_desktop_lrc">Paroles flottantes désactivées</string>
   <string name="opened_desktop_lrc">Paroles flottantes activées</string>
-  <string name="statusbar_lrc">Paroles dans la barre d&apos;état</string>
+  <string name="statusbar_lrc">Paroles dans la barre d\'état</string>
   <string name="bluetooth_lyric_title">Paroles Bluetooth en voiture</string>
   <string name="bluetooth_lyric_tip">Veuillez conduire prudemment lorsque cette option est activée</string>
   <string name="lyric_translation_title">Traduction des paroles</string>
@@ -203,18 +190,18 @@
   <string name="ignore_lrc">Ignorer les paroles</string>
   <string name="cancel_ignore_lrc">Ne plus ignorer les paroles</string>
   <string name="select_lrc">Sélection manuelle</string>
-  <string name="file_not_exist">Le fichier n&apos;existe pas</string>
+  <string name="file_not_exist">Le fichier n\'existe pas</string>
   <string name="desktop_lyric_lock">Les paroles flottantes sont verrouillées</string>
   <string name="desktop_lyric__lock_ticker">Les paroles flottantes sont verrouillées (déverrouillables depuis la barre de notification)</string>
   <string name="desktop_lyric__unlock">Les paroles flottantes sont déverrouillées</string>
-  <string name="screen_always_on_title">Garder l&apos;écran allumé sur la page des paroles</string>
-  <string name="screen_always_on_tip">Garder l&apos;écran allumé lorsque les paroles sont affichées</string>
-  <string name="plz_give_float_permission">Accordez l&apos;autorisation d&apos;affichage en fenêtre flottante dans les paramètres</string>
+  <string name="screen_always_on_title">Garder l\'écran allumé sur la page des paroles</string>
+  <string name="screen_always_on_tip">Garder l\'écran allumé lorsque les paroles sont affichées</string>
+  <string name="plz_give_float_permission">Accordez l\'autorisation d\'affichage en fenêtre flottante dans les paramètres</string>
   <string name="jump_alipay_error">Erreur de redirection</string>
   <string name="no_audio_ID">Veuillez réessayer après avoir lancé la lecture du morceau</string>
-  <string name="scan_failed">Échec de l&apos;analyse : %s</string>
+  <string name="scan_failed">Échec de l\'analyse : %s</string>
   <string name="scanned_finish">Analyse terminée</string>
-  <string name="manual_scan_tip">Veuillez vous assurer que le fichier .nomedia n&apos;est pas présent dans le dossier analysé (fichier caché).</string>
+  <string name="manual_scan_tip">Veuillez vous assurer que le fichier .nomedia n\'est pas présent dans le dossier analysé (fichier caché).</string>
   <string name="playing_notification">Notification de lecture</string>
   <string name="playing_notification_description">La notification de lecture fournit des commandes telles que lecture/pause</string>
   <string name="previous">Précédent</string>
@@ -223,29 +210,28 @@
   <string name="notify">Notification</string>
   <string name="notify_style">Style de notification classique</string>
   <string name="notify_style_tip">Utiliser le style de notification classique</string>
-  <string name="notify_bg_color_warnning">Veuillez d&apos;abord activer le style de notification classique</string>
-  <string name="please_give_write_settings_permission">Veuillez accorder l&apos;autorisation de modifier les paramètres système</string>
+  <string name="notify_bg_color_warnning">Veuillez d\'abord activer le style de notification classique</string>
+  <string name="please_give_write_settings_permission">Veuillez accorder l\'autorisation de modifier les paramètres système</string>
   <string name="loading">Chargement</string>
   <string name="cover">Pochette</string>
   <string name="always">Toujours</string>
   <string name="never">Jamais</string>
   <string name="wifi_only">Wi-Fi uniquement</string>
-  <string name="auto_download_album_artist_cover">Télécharger automatiquement les pochettes d&apos;albums et d&apos;artistes</string>
+  <string name="auto_download_album_artist_cover">Télécharger automatiquement les pochettes d\'albums et d\'artistes</string>
   <string name="library">Bibliothèque</string>
   <string name="library_category">Catégories de la bibliothèque</string>
   <string name="configure_library_category">Afficher/Masquer les catégories de la bibliothèque</string>
   <string name="load_failed">Échec du chargement</string>
   <string name="play">Lire</string>
   <string name="add_to_play_queue">Ajouter à la file de lecture</string>
-  <string name="set_album_cover">Définir la pochette d&apos;album</string>
-  <string name="set_artist_cover">Définir l&apos;image de l&apos;artiste</string>
+  <string name="set_album_cover">Définir la pochette d\'album</string>
+  <string name="set_artist_cover">Définir l\'image de l\'artiste</string>
   <string name="set_playlist_cover">Définir la pochette de la playlist</string>
   <string name="already_add_to_next_song">Ajouté en lecture suivante</string>
   <string name="add_to_next_song">Lire ensuite</string>
   <string name="delete_source">Supprimer également le fichier source</string>
   <string name="kugou">Kugou</string>
   <string name="netease">Netease</string>
-  <string name="lastfm" translatable="false">Last.fm</string>
   <string name="cancel_timer">Annuler la minuterie de veille</string>
   <string name="start_timer">Démarrer la minuterie de veille</string>
   <string name="album">Album</string>
@@ -269,20 +255,20 @@
   <string name="lyric">Paramètres des paroles</string>
   <string name="track_number">Numéro de piste</string>
   <string name="playlist_import">Importer une playlist</string>
-  <string name="playlist_import_tip">Importer une playlist depuis un fichier externe ou d&apos;autres lecteurs vers une playlist existante ou nouvelle</string>
-  <string name="import_fail">Échec de l&apos;importation : %s</string>
+  <string name="playlist_import_tip">Importer une playlist depuis un fichier externe ou d\'autres lecteurs vers une playlist existante ou nouvelle</string>
+  <string name="import_fail">Échec de l\'importation : %s</string>
   <string name="alipay">Alipay</string>
   <string name="cant_share_song">Impossible de partager ce fichier, le problème est connu</string>
   <string name="play_breakpoint">Mémoriser la position de lecture</string>
-  <string name="source_open_action">À l&apos;ouverture d&apos;un dossier ou d&apos;une playlist</string>
+  <string name="source_open_action">À l\'ouverture d\'un dossier ou d\'une playlist</string>
   <string name="source_open_only">Ouvrir simplement</string>
-  <string name="source_open_ask">Demander s&apos;il faut reprendre la lecture</string>
+  <string name="source_open_ask">Demander s\'il faut reprendre la lecture</string>
   <string name="source_open_resume">Reprendre la lecture automatiquement</string>
   <string name="resume_playback_title">Reprendre la lecture précédente ?</string>
   <string name="resume_playback_message">Reprendre le dernier morceau à sa position enregistrée ?</string>
   <string name="resume_playback_browse">Parcourir simplement</string>
   <string name="resume_playback_confirm">Poursuivre la lecture</string>
-  <string name="play_breakpoint_tip">Lorsque vous rouvrez APlayer, la lecture reprend là où elle s&apos;était arrêtée</string>
+  <string name="play_breakpoint_tip">Lorsque vous rouvrez APlayer, la lecture reprend là où elle s\'était arrêtée</string>
   <string name="list_loop">Lire la playlist en boucle</string>
   <string name="list_loop_tip">Reprendre au premier morceau une fois la fin de la playlist atteinte</string>
   <string name="will_stop_at_x">APlayer se fermera dans %d minutes</string>
@@ -292,9 +278,8 @@
   <string name="load_remote_embedded_cover_tips">Lire les pochettes intégrées des fichiers audio distants. Le chargement initial peut être plus long</string>
   <string name="thank_you">Merci !</string>
   <string name="payment_failure">Échec du paiement</string>
-  <string name="paypal" translatable="false">PayPal</string>
   <string name="exit">Quitter</string>
-  <string name="plz_set_default_time">Veuillez d&apos;abord définir une durée par défaut</string>
+  <string name="plz_set_default_time">Veuillez d\'abord définir une durée par défaut</string>
   <string name="app_widget_big_name">APlayer – Grand</string>
   <string name="app_widget_medium_name">APlayer – Moyen</string>
   <string name="app_widget_small_name">APlayer – Petit</string>
@@ -303,7 +288,7 @@
   <string name="export_playlist">Exporter la playlist</string>
   <string name="export_play_list_tip">Exporter la playlist vers le stockage externe</string>
   <string name="choose_playlist_to_export">Sélectionner la playlist à exporter</string>
-  <string name="export_fail">Échec de l&apos;exportation : %s</string>
+  <string name="export_fail">Échec de l\'exportation : %s</string>
   <string name="export_success">Exportation réussie</string>
   <string name="cover_download_source">Source de téléchargement des pochettes</string>
   <string name="update_notification">Notification de mise à jour</string>
@@ -317,7 +302,7 @@
   <string name="updating">Mise à jour en cours</string>
   <string name="playing_screen">Écran de lecture</string>
   <string name="cover_lyrics_title">Mini-paroles</string>
-  <string name="cover_lyrics_tip">Afficher les paroles actuelles sous la pochette d&apos;album</string>
+  <string name="cover_lyrics_tip">Afficher les paroles actuelles sous la pochette d\'album</string>
   <string name="show_on_bottom">Affichage des commandes inférieures</string>
   <string name="show_of_bottom_tip">Option permettant de basculer entre le morceau suivant et le contrôle du volume</string>
   <string name="show_next_song_only">Afficher uniquement le morceau suivant</string>
@@ -338,7 +323,7 @@
   <string name="speed_range_tip">La plage est comprise entre 0,5 et 2</string>
   <string name="show_displayname">Afficher le nom du fichier</string>
   <string name="show_displayname_tip">Afficher le nom du fichier partout à la place du titre des morceaux</string>
-  <string name="accent_color">Couleur d&apos;accentuation</string>
+  <string name="accent_color">Couleur d\'accentuation</string>
   <string name="accent_color_tip">Personnalisez votre couleur favorite pour APlayer</string>
   <string name="dark_theme">Thème sombre</string>
   <string name="always_off">Toujours désactivé</string>
@@ -346,27 +331,22 @@
   <string name="follow_system">Suivre le système</string>
   <string name="black_theme">Thème noir</string>
   <string name="black_theme_tip">Utiliser le thème noir pur lorsque le thème sombre est activé</string>
-
   <string name="select_language">Langue</string>
-  <string name="select_language_tips">Forcer le changement de langue d&apos;APlayer</string>
-
-  <string name="auto">Auto</string>
+  <string name="select_language_tips">Forcer le changement de langue d\'APlayer</string>
+  <string name="auto">Automatique</string>
   <string name="zh_simple">Chinois simplifié</string>
   <string name="zh_traditional">Chinois traditionnel</string>
   <string name="english">Anglais</string>
   <string name="japanese">Japonais</string>
   <string name="polish">Polonais</string>
   <string name="portuguese">Portugais</string>
-
   <string name="bass_boost">Amplification des basses</string>
-
   <string name="audio_focus">Ignorer le focus audio</string>
   <string name="audio_focus_tip">Ne pas mettre la musique en pause lors de la perte du focus audio</string>
-
   <string name="auto_play">Lecture automatique</string>
   <string name="auto_play_tip">Option de lecture automatique</string>
-  <string name="auto_play_headset_plug">Reprendre à la connexion d&apos;un casque ou haut-parleur filaire</string>
-  <string name="auto_play_open_software">Lancer la lecture au démarrage de l&apos;application</string>
+  <string name="auto_play_headset_plug">Reprendre à la connexion d\'un casque ou haut-parleur filaire</string>
+  <string name="auto_play_open_software">Lancer la lecture au démarrage de l\'application</string>
   <string name="auto_play_none">Jamais</string>
   <string name="send_log">Souhaitez-vous envoyer le fichier journal en même temps ?</string>
   <string name="clear">Effacer</string>
@@ -381,45 +361,37 @@
   <string name="no">Non</string>
   <string name="now_playing_screen_background">Arrière-plan</string>
   <string name="now_playing_screen_theme">Suivre le thème</string>
-  <string name="now_playing_screen_cover">Suivre la pochette d&apos;album</string>
+  <string name="now_playing_screen_cover">Suivre la pochette d\'album</string>
   <string name="now_playing_cover_animation">Animation de transition de pochette</string>
   <string name="cover_animation_classic">Classique</string>
-  <string name="cover_animation_desc_classic">Glissement avec fondu et légère mise à l&apos;échelle.</string>
+  <string name="cover_animation_desc_classic">Glissement avec fondu et légère mise à l\'échelle.</string>
   <string name="cover_animation_parallax_push">Poussée parallaxe</string>
   <string name="cover_animation_desc_parallax_push">Les pochettes entrante et sortante se déplacent à des distances différentes.</string>
   <string name="cover_animation_card_squeeze">Compression de carte</string>
   <string name="cover_animation_desc_card_squeeze">Compression et déploiement horizontal ancrés sur le bord.</string>
   <string name="cover_animation_page_turn">Page tournée</string>
-  <string name="cover_animation_desc_page_turn">Effet de page tournée autour de l&apos;axe vertical.</string>
+  <string name="cover_animation_desc_page_turn">Effet de page tournée autour de l\'axe vertical.</string>
   <string name="cover_animation_slice_stagger">Tranches décalées</string>
   <string name="cover_animation_desc_slice_stagger">Des tranches verticales se décalent progressivement pour terminer la transition.</string>
   <string name="cover_animation_dissolve_zoom">Fondu avec zoom</string>
-  <string name="cover_animation_desc_dissolve_zoom">Fondu doux accompagné d&apos;un léger dézoom.</string>
-
+  <string name="cover_animation_desc_dissolve_zoom">Fondu doux accompagné d\'un léger dézoom.</string>
   <string name="song_list_select_title_format">%1$,d sélectionné(s)</string>
-
-  <string name="grant_delete_permission_tip">Veuillez accorder l&apos;autorisation de supprimer le fichier multimédia</string>
-
+  <string name="grant_delete_permission_tip">Veuillez accorder l\'autorisation de supprimer le fichier multimédia</string>
   <string name="activity_not_found_tip">Activité introuvable</string>
-
-  <string name="webdav" translatable="false">WebDAV</string>
-  <string name="smb" translatable="false">SMB</string>
-
   <string name="alias">Alias</string>
   <string name="account">Compte</string>
   <string name="pwd">Mot de passe</string>
   <string name="webdav_hint_server">Serveur</string>
-
   <string name="domain">Domaine</string>
   <string name="can_t_be_empty">%s ne peut pas être vide</string>
   <string name="connect">Se connecter</string>
   <string name="edit">Modifier</string>
-  <string name="local_lyric_tip">Si votre version d&apos;Android est 11 ou supérieure, veuillez vous assurer que les fichiers de paroles locaux sont placés dans un dossier public (tel que Téléchargements, Musique, etc.)</string>
+  <string name="local_lyric_tip">Si votre version d\'Android est 11 ou supérieure, veuillez vous assurer que les fichiers de paroles locaux sont placés dans un dossier public (tel que Téléchargements, Musique, etc.)</string>
   <string name="last_play">Dernière lecture</string>
   <string name="last_play_desc">Dernière lecture (décroissant)</string>
   <string name="play_cross_fade">Fondu en entrée et en sortie</string>
   <string name="play_cross_fade_tip">Utiliser des effets de fondu lors de la lecture et de la mise en pause</string>
-  <string name="play_skip_intro_outro">Ignorer l&apos;intro et l&apos;outro</string>
+  <string name="play_skip_intro_outro">Ignorer l\'intro et l\'outro</string>
   <string name="play_skip_intro_outro_tip">Ignorer automatiquement la durée définie au début et à la fin de chaque morceau</string>
   <string name="play_skip_intro_seconds">Intro à ignorer</string>
   <string name="play_skip_outro_seconds">Outro à ignorer</string>
@@ -427,27 +399,23 @@
   <string name="play_replay_gain">ReplayGain</string>
   <string name="play_replay_gain_disabled">Désactivé</string>
   <string name="play_replay_gain_disabled_tip">Désactivé</string>
-  <string name="play_replay_gain_summary" translatable="false">%1$s · %2$s</string>
   <string name="play_replay_gain_mode">Mode ReplayGain</string>
   <string name="play_replay_gain_mode_track">Mode piste</string>
   <string name="play_replay_gain_mode_track_tip">Normaliser chaque piste individuellement</string>
   <string name="play_replay_gain_mode_album">Mode album</string>
-  <string name="play_replay_gain_mode_album_tip">Préserver le volume relatif entre les pistes d&apos;un album</string>
+  <string name="play_replay_gain_mode_album_tip">Préserver le volume relatif entre les pistes d\'un album</string>
   <string name="play_replay_gain_peak_protection">Protection contre la saturation</string>
   <string name="play_replay_gain_peak_protection_off">Protection contre la saturation désactivée</string>
-  <string name="play_replay_gain_peak_protection_tip">Éviter l&apos;écrêtage en limitant le gain selon le niveau de crête audio</string>
+  <string name="play_replay_gain_peak_protection_tip">Éviter l\'écrêtage en limitant le gain selon le niveau de crête audio</string>
   <string name="play_replay_gain_preamp">Préamplification</string>
   <string name="play_replay_gain_preamp_tip">Ajoutée à la valeur ReplayGain des fichiers audio tagués</string>
-  <string name="play_replay_gain_missing_gain">Gain par défaut pour l&apos;audio non tagué</string>
+  <string name="play_replay_gain_missing_gain">Gain par défaut pour l\'audio non tagué</string>
   <string name="play_replay_gain_missing_gain_tip">Utilisé pour les fichiers audio sans tags ReplayGain. Un gain positif nécessite la désactivation de la protection contre la saturation.</string>
-
   <plurals name="song_num">
     <item quantity="one">%d morceau</item>
     <item quantity="other">%d morceaux</item>
   </plurals>
-
   <!-- Details -->
-  <string name="artist_library_summary" translatable="false">%1$s · %2$s</string>
   <string name="detail_total_duration">Durée totale · %1$s</string>
   <string name="detail_shuffle">Aléatoire</string>
   <string name="detail_retry">Réessayer</string>
@@ -455,11 +423,9 @@
     <item quantity="one">%d album</item>
     <item quantity="other">%d albums</item>
   </plurals>
-
   <!-- Song menu -->
-  <string name="go_to_artist">Aller à l&apos;artiste</string>
-  <string name="go_to_album">Aller à l&apos;album</string>
-
+  <string name="go_to_artist">Aller à l\'artiste</string>
+  <string name="go_to_album">Aller à l\'album</string>
   <!-- Destructive remote file operations -->
   <string name="remote_confirm_delete_title">Supprimer du serveur distant ?</string>
   <string name="remote_confirm_delete_file">Supprimer &quot;%1$s&quot; du serveur distant ? Cette action est irréversible.</string>
