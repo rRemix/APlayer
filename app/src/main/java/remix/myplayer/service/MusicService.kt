@@ -628,6 +628,7 @@ class MusicService : BaseService(),
   private fun setUpPlayback() {
     playback = ExoPlayback(this, settingPrefs.decoderMode, audioFocusManager, replayGainController, musicSources)
     playback.attach(this)
+    playback.speed = settingPrefs.speedValue
     pushProgressUiState()
     updateProgressTicker()
 
@@ -1121,7 +1122,7 @@ class MusicService : BaseService(),
       song = currentSong,
       nextSong = playback.nextSong ?: EMPTY_SONG,
       isPlaying = playback.isPlaying,
-      speed = settingPrefs.speedValue,
+      speed = playback.speed,
       playModel = playModel,
       lastOp = lastCommand
     )
