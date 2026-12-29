@@ -1,9 +1,16 @@
 package remix.myplayer.coil
 
 import android.app.Application
+import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -230,5 +237,214 @@ class CoverUriResolverTest {
     f.settings.loadRemoteEmbeddedCover = false
     assertEquals(listOf(local.songIdentity), resolve(local).embeddedKeys())
     assertEquals(listOf(true), resolve(remote).candidates.map { it.network })
+  }
+
+  private fun mockNetEaseHttp(
+    songResponse: String = """{"code":200,"data":{"resources":[]}}""",
+    albumResponse: String = """{"code":200,"result":{"albums":[]}}""",
+    requestedPaths: MutableList<String>? = null
+  ): OkHttpClient {
+    return OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+      val req = chain.request()
+      requestedPaths?.add(req.url.encodedPath)
+      val (body, cookies) = when (req.url.encodedPath) {
+        "/eapi/register/anonimous" ->
+          """{"code":200,"userId":1}""" to listOf("MUSIC_A=test_token; Path=/")
+        "/eapi/search/song/list/page" -> songResponse to emptyList()
+        "/eapi/v1/search/album/get" -> albumResponse to emptyList()
+        else -> error("Unexpected path: ${req.url.encodedPath}")
+      }
+      Response.Builder()
+        .request(req)
+        .protocol(Protocol.HTTP_1_1)
+        .code(200)
+        .message("OK")
+        .apply { cookies.forEach { addHeader("Set-Cookie", it) } }
+        .body(body.toResponseBody("application/json".toMediaType()))
+        .build()
+    }).build()
+  }
+
+  private suspend fun fetchNetworkCandidate(customResolver: CoverUriResolver, model: APlayerModel): Uri? =
+    withContext(Dispatchers.IO) {
+      customResolver.resolveSources(model, "test-key").candidates.last { it.network }.fetch() as? Uri
+    }
+
+  @Test fun songCoverIgnoresDurationGateAndPrefersCloserDurationOnTie() = runBlocking {
+    f.settings.loadLocalEmbeddedCover = false
+    val song = Song(
+      sourceId = SourceId.MEDIASTORE,
+      sourceKey = "10",
+      data = "/music/friend.mp3",
+      displayName = "朋友.mp3",
+      title = "朋友",
+      album = "冲入禁区",
+      artist = "臧天朔",
+      duration = 229486L
+    )
+    val songJson = """
+      {"code":200,"data":{"resources":[
+        {"baseInfo":{"simpleSongData":{"id":1,"name":"朋友","ar":[{"id":1,"name":"臧天朔"}],"al":{"id":1,"name":"世纪歌典","picUrl":"http://img/far.jpg"},"dt":319960}}},
+        {"baseInfo":{"simpleSongData":{"id":2,"name":"朋友","ar":[{"id":1,"name":"臧天朔"}],"al":{"id":2,"name":"精选现场","picUrl":"http://img/close.jpg"},"dt":243880}}}
+      ]}}
+    """.trimIndent()
+    val customResolver = f.coverResolver(mockNetEaseHttp(songResponse = songJson))
+    assertEquals(Uri.parse("http://img/close.jpg"), fetchNetworkCandidate(customResolver, song))
+  }
+
+  @Test fun songCoverPrefersHighConfidenceAlbumWithoutQueryingSong() = runBlocking {
+    f.settings.loadLocalEmbeddedCover = false
+    val song = Song(
+      sourceId = SourceId.MEDIASTORE,
+      sourceKey = "11",
+      data = "/music/friend.mp3",
+      displayName = "朋友.mp3",
+      title = "朋友",
+      album = "冲入禁区",
+      artist = "臧天朔",
+      duration = 229486L
+    )
+    val albumJson = """
+      {"code":200,"result":{"albums":[
+        {"id":19743,"name":"冲入禁区","picUrl":"http://img/original_album.jpg","artist":{"id":6512,"name":"臧天朔"}}
+      ]}}
+    """.trimIndent()
+    val requestedPaths = mutableListOf<String>()
+    val customResolver = f.coverResolver(mockNetEaseHttp(albumResponse = albumJson, requestedPaths = requestedPaths))
+    assertEquals(Uri.parse("http://img/original_album.jpg"), fetchNetworkCandidate(customResolver, song))
+    assertFalse("/eapi/search/song/list/page" in requestedPaths)
+    assertTrue("/eapi/v1/search/album/get" in requestedPaths)
+  }
+
+  @Test fun songCoverFallsBackToSongWhenAlbumSearchMisses() = runBlocking {
+    f.settings.loadLocalEmbeddedCover = false
+    val song = Song(
+      sourceId = SourceId.MEDIASTORE,
+      sourceKey = "12",
+      data = "/music/daoxiang.mp3",
+      displayName = "稻香.mp3",
+      title = "稻香",
+      album = "为日本加油",
+      artist = "周杰伦",
+      duration = 223504L
+    )
+    val songJson = """
+      {"code":200,"data":{"resources":[
+        {"baseInfo":{"simpleSongData":{"id":1,"name":"稻香","ar":[{"id":1,"name":"周杰伦"}],"al":{"id":1,"name":"魔杰座","picUrl":"http://img/song.jpg"},"dt":223000}}}
+      ]}}
+    """.trimIndent()
+    val requestedPaths = mutableListOf<String>()
+    val customResolver = f.coverResolver(mockNetEaseHttp(songResponse = songJson, requestedPaths = requestedPaths))
+    assertEquals(Uri.parse("http://img/song.jpg"), fetchNetworkCandidate(customResolver, song))
+    assertTrue("/eapi/v1/search/album/get" in requestedPaths)
+    assertTrue("/eapi/search/song/list/page" in requestedPaths)
+  }
+
+  @Test fun songCoverSkipsOrRejectsUncertainAlbumAndFallsBackToSong() = runBlocking {
+    f.settings.loadLocalEmbeddedCover = false
+    val songJson = """
+      {"code":200,"data":{"resources":[
+        {"baseInfo":{"simpleSongData":{"id":1,"name":"朋友","ar":[{"id":1,"name":"周华健"}],"al":{"id":1,"name":"朋友","picUrl":"http://img/song_fallback.jpg"},"dt":312000}}}
+      ]}}
+    """.trimIndent()
+    val sameNameAlbumJson = """
+      {"code":200,"result":{"albums":[
+        {"id":2,"name":"朋友","picUrl":"http://img/wrong_album.jpg","artist":{"id":10,"name":"其他歌手"}}
+      ]}}
+    """.trimIndent()
+
+    // 1. 歌手为空或 <unknown> 时跳过专辑优先查询，避免同名专辑误匹配
+    for (artist in listOf("", "<unknown>")) {
+      val requestedPaths = mutableListOf<String>()
+      val song = Song(
+        sourceId = SourceId.MEDIASTORE,
+        sourceKey = "13",
+        data = "/music/friend.mp3",
+        displayName = "朋友.mp3",
+        title = "朋友",
+        album = "朋友",
+        artist = artist,
+        duration = 312000L
+      )
+      val customResolver = f.coverResolver(
+        mockNetEaseHttp(songResponse = songJson, albumResponse = sameNameAlbumJson, requestedPaths = requestedPaths)
+      )
+      assertEquals(Uri.parse("http://img/song_fallback.jpg"), fetchNetworkCandidate(customResolver, song))
+      assertFalse("/eapi/v1/search/album/get" in requestedPaths)
+      assertTrue("/eapi/search/song/list/page" in requestedPaths)
+    }
+
+    // 2. 歌手与专辑名有效但专辑歌手不匹配（得分 70 < 80）时拒绝专辑结果并回退单曲
+    val requestedPaths = mutableListOf<String>()
+    val validTagSong = Song(
+      sourceId = SourceId.MEDIASTORE,
+      sourceKey = "14",
+      data = "/music/friend.mp3",
+      displayName = "朋友.mp3",
+      title = "朋友",
+      album = "冲入禁区",
+      artist = "臧天朔",
+      duration = 229486L
+    )
+    val wrongArtistAlbumJson = """
+      {"code":200,"result":{"albums":[
+        {"id":3,"name":"冲入禁区","picUrl":"http://img/wrong_artist_album.jpg","artist":{"id":99,"name":"周华健"}}
+      ]}}
+    """.trimIndent()
+    val validTagSongJson = """
+      {"code":200,"data":{"resources":[
+        {"baseInfo":{"simpleSongData":{"id":1,"name":"朋友","ar":[{"id":1,"name":"臧天朔"}],"al":{"id":1,"name":"世纪歌典","picUrl":"http://img/song_ok.jpg"},"dt":319960}}}
+      ]}}
+    """.trimIndent()
+    val customResolver = f.coverResolver(
+      mockNetEaseHttp(
+        songResponse = validTagSongJson,
+        albumResponse = wrongArtistAlbumJson,
+        requestedPaths = requestedPaths
+      )
+    )
+    assertEquals(Uri.parse("http://img/song_ok.jpg"), fetchNetworkCandidate(customResolver, validTagSong))
+    assertTrue("/eapi/v1/search/album/get" in requestedPaths)
+    assertTrue("/eapi/search/song/list/page" in requestedPaths)
+  }
+
+  @Test fun albumCoverUsesArtistFieldToDisambiguateSameNameAlbums() = runBlocking {
+    val album = Album(1L, "朋友", 2L, "臧天朔", 1)
+    val albumJson = """
+      {"code":200,"result":{"albums":[
+        {"id":1,"name":"朋友","picUrl":"http://img/other_artist.jpg","artist":{"id":10,"name":"周华健"}},
+        {"id":2,"name":"朋友","picUrl":"http://img/target_artist.jpg","artists":[{"id":20,"name":"臧天朔"}]}
+      ]}}
+    """.trimIndent()
+    val customResolver = f.coverResolver(mockNetEaseHttp(albumResponse = albumJson))
+    assertEquals(Uri.parse("http://img/target_artist.jpg"), fetchNetworkCandidate(customResolver, album))
+  }
+
+  @Test fun songCoverStopsImmediatelyOnRateLimit405WithoutSongFallback() = runBlocking {
+    f.settings.loadLocalEmbeddedCover = false
+    val song = Song(
+      sourceId = SourceId.MEDIASTORE,
+      sourceKey = "15",
+      data = "/music/heart.mp3",
+      displayName = "The Heart Of Everything.mp3",
+      title = "The Heart Of Everything",
+      album = "The Heart Of Everything",
+      artist = "Within Temptation",
+      duration = 335000L
+    )
+    val requestedPaths = mutableListOf<String>()
+    val customResolver = f.coverResolver(
+      mockNetEaseHttp(
+        albumResponse = """{"code":405,"message":"操作频繁，请稍候再试"}""",
+        requestedPaths = requestedPaths
+      )
+    )
+    assertNull(fetchNetworkCandidate(customResolver, song))
+    assertTrue("/eapi/v1/search/album/get" in requestedPaths)
+    assertFalse("/eapi/search/song/list/page" in requestedPaths)
+
+    val callsAfter405 = requestedPaths.size
+    assertNull(fetchNetworkCandidate(customResolver, song))
+    assertEquals(callsAfter405, requestedPaths.size)
   }
 }

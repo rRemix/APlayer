@@ -13,6 +13,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowContentResolver
 import remix.myplayer.coil.CoverUriResolver
+import remix.myplayer.coil.LastFmCoverProvider
+import remix.myplayer.coil.NetEaseCoverProvider
 import remix.myplayer.data.adapter.musicSource
 import remix.myplayer.data.adapter.song
 import remix.myplayer.data.db.room.AppDatabase
@@ -63,18 +65,28 @@ internal class SongRepoTestFixture : AutoCloseable {
 
   fun remote(name: String): Song = dav.musicSource().song(name, name)
 
-  fun coverResolver(): CoverUriResolver {
-    val http = OkHttpClient.Builder().addInterceptor {
+  fun coverResolver(
+    http: OkHttpClient = OkHttpClient.Builder().addInterceptor {
       throw AssertionError("Cover candidates must not fetch HTTP during resolution")
     }.build()
+  ): CoverUriResolver {
     val lastFM = object : LastFMApi {
       override suspend fun searchLastFMAlbum(albumName: String?, artistName: String?, language: String?): LastFmAlbum =
         throw AssertionError("Unexpected LastFM album request")
       override suspend fun searchLastFMArtist(artistName: String?, language: String?): LastFmArtist =
         throw AssertionError("Unexpected LastFM artist request")
     }
-    return CoverUriResolver(context, NetEaseClient(context, http), lastFM, settings, cover,
-      getItemSongs, metadata, lists, customCovers)
+    return CoverUriResolver(
+      context,
+      NetEaseCoverProvider(NetEaseClient(context, http)),
+      LastFmCoverProvider(lastFM),
+      settings,
+      cover,
+      getItemSongs,
+      metadata,
+      lists,
+      customCovers
+    )
   }
 
   override fun close() {

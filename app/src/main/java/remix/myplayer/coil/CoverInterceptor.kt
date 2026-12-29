@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import remix.myplayer.data.model.audio.APlayerModel
 import remix.myplayer.data.model.audio.Song
+import timber.log.Timber
 
 // Each candidate goes through Coil so a decode failure can fall back to the next cover.
 class CoverInterceptor(private val resolver: CoverUriResolver) : Interceptor {
@@ -75,11 +76,18 @@ class CoverInterceptor(private val resolver: CoverUriResolver) : Interceptor {
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
+        Timber.v(
+          e,
+          "Cover candidate failed: model=${model.javaClass.simpleName}(${model.getKey()}), network=${candidate.network}"
+        )
         result = ErrorResult(image = null, request = request, throwable = e)
       }
       if (result is SuccessResult) return result
     }
 
+    Timber.d(
+      "All cover candidates failed: model=${model.javaClass.simpleName}(${model.getKey()}), count=${sources.candidates.size}"
+    )
     return result
   }
 

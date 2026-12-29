@@ -7,7 +7,8 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import remix.myplayer.lyric.LyricParser
@@ -18,8 +19,12 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
-import androidx.core.content.edit
 
+
+/**
+ * 网易云接口返回 405（操作频繁）或处于限流冷却期时抛出
+ */
+class NetEaseRateLimitException(message: String) : IllegalStateException(message)
 
 /**
  * 新的网易云接口
@@ -32,15 +37,38 @@ class NetEaseClient @Inject constructor(
 
   private val json = Json { ignoreUnknownKeys = true }
   private val apiBase = "https://interface.music.163.com"
-  private val cacheKeyAes = ")(13daqP@ssw0rd~".toByteArray()
+
+  // 不可变会话快照，避免并发请求与刷新互相污染状态
+  private data class Session(
+    val cookies: Map<String, String>,
+    val expireTs: Long
+  ) {
+    fun isValid(nowSeconds: Long): Boolean =
+      expireTs > nowSeconds && !cookies["MUSIC_A"].isNullOrEmpty()
+  }
 
   @Volatile
-  private var inited = false
+  private var session: Session? = null
 
   @Volatile
-  private var expireTs: Long = 0L
-  private val cookies: LinkedHashMap<String, String> = LinkedHashMap()
-  private var userId: Long = 0L
+  private var rateLimitedUntilMs: Long = 0L
+
+  internal var rateLimitCooldownMs: Long = RATE_LIMIT_COOLDOWN_MS
+
+  fun isRateLimited(): Boolean = System.currentTimeMillis() < rateLimitedUntilMs
+
+  private fun checkCooldown(path: String) {
+    val remainingMs = rateLimitedUntilMs - System.currentTimeMillis()
+    if (remainingMs > 0) {
+      throw NetEaseRateLimitException("ne API rate limited on $path, cooldown ${remainingMs}ms remaining")
+    }
+  }
+
+  private fun markRateLimited(path: String, msg: String): NetEaseRateLimitException {
+    rateLimitedUntilMs = System.currentTimeMillis() + rateLimitCooldownMs
+    Timber.w("ne API rate limited on $path: code=405 msg=$msg, cooldown=${rateLimitCooldownMs}ms")
+    return NetEaseRateLimitException("ne API error: code=405 msg=$msg")
+  }
 
   private fun nowSeconds() = System.currentTimeMillis() / 1000
 
@@ -59,16 +87,6 @@ class NetEaseClient @Inject constructor(
   private fun genTokenHex(bytes: Int): String {
     val arr = ByteArray(bytes) { Random.Default.nextInt(0, 256).toByte() }
     return arr.joinToString("") { "%02x".format(it) }
-  }
-
-  private fun getDeviceId(): String {
-    val sp = context.getSharedPreferences("netease_config", Context.MODE_PRIVATE)
-    var deviceId = sp.getString("device_id", null)
-    if (deviceId.isNullOrEmpty()) {
-      deviceId = genTokenHex(16)
-      sp.edit { putString("device_id", deviceId) }
-    }
-    return deviceId
   }
 
   private fun getAnonymousUsername(deviceId: String): String {
@@ -93,150 +111,125 @@ class NetEaseClient @Inject constructor(
     return obj.toString()
   }
 
-  private fun buildCookieHeader(): String {
-    return cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
+  private fun buildCookieHeader(cookieMap: Map<String, String>): String {
+    return cookieMap.entries.joinToString("; ") { "${it.key}=${it.value}" }
+  }
+
+  private fun postEapi(path: String, rawParams: JSONObject, cookieMap: Map<String, String>): Response {
+    // 拷贝参数避免重试时污染调用方传入的 JSONObject
+    val params = JSONObject(rawParams.toString()).apply {
+      put("e_r", true)
+      put("header", getParamsHeader(cookieMap))
+    }
+    val bodyStr = eapiParamsEncrypt(path.replace("eapi", "api"), params)
+    val req = Request.Builder()
+      .url(apiBase + path)
+      .post(bodyStr.toRequestBody("application/x-www-form-urlencoded".toMediaType()))
+      .header("accept", "*/*")
+      .header("content-type", "application/x-www-form-urlencoded")
+      .header("Cookie", buildCookieHeader(cookieMap))
+      .header("mconfig-info", """{"IuRPVVmc3WWul9fT":{"version":733184,"appver":"3.1.3.203419"}}""")
+      .header("origin", "orpheus://orpheus")
+      .header(
+        "user-agent",
+        "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/3.1.3.203419"
+      )
+      .header("sec-ch-ua", "\"Chromium\";v=\"91\"")
+      .header("sec-ch-ua-mobile", "?0")
+      .header("sec-fetch-site", "cross-site")
+      .header("sec-fetch-mode", "cors")
+      .header("sec-fetch-dest", "empty")
+      .header("accept-language", "en-US,en;q=0.9")
+      .build()
+    return okHttpClient.newCall(req).execute()
   }
 
   @Synchronized
-  private fun initIfNeeded() {
-    if (inited && expireTs > nowSeconds()) return
+  private fun ensureSession(expired: Session? = null): Session {
+    val current = session
+    // 并发刷新时通过引用比较复用其他线程刚拿到的新会话
+    if (current != null && current !== expired && current.isValid(nowSeconds())) return current
 
-    val preCookies = LinkedHashMap<String, String>().apply {
-      put("os", "pc")
-      put("deviceId", getDeviceId())
-      put("osver", "Microsoft-Windows-10--build-${Random.Default.nextInt(200, 300)}00-64bit")
-      val clientSign = "${genMac()}@@@${genRandomUpperLetters(8)}@@@@@@${genTokenHex(32)}"
-      put("clientSign", clientSign)
-      put("channel", "netease")
-      put(
-        "mode",
-        listOf(
-          "MS-iCraft B760M WIFI",
-          "ASUS ROG STRIX Z790",
-          "MSI MAG B550 TOMAHAWK",
-          "ASRock X670E Taichi"
-        ).random()
-      )
-      put("appver", "3.1.3.203419")
-    }
+    session = null
+    // 每次匿名登录生成新 deviceId，避免持久化失效 ID 导致持续 400
+    val deviceId = genTokenHex(16)
+    val preCookies = linkedMapOf(
+      "os" to "pc",
+      "deviceId" to deviceId,
+      "osver" to "Microsoft-Windows-10--build-${Random.nextInt(200, 300)}00-64bit",
+      "clientSign" to "${genMac()}@@@${genRandomUpperLetters(8)}@@@@@@${genTokenHex(32)}",
+      "channel" to "netease",
+      "mode" to listOf(
+        "MS-iCraft B760M WIFI",
+        "ASUS ROG STRIX Z790",
+        "MSI MAG B550 TOMAHAWK",
+        "ASRock X670E Taichi"
+      ).random(),
+      "appver" to "3.1.3.203419"
+    )
 
-    val path = "/eapi/register/anonimous"
-    val params = JSONObject().apply {
-      put("username", getAnonymousUsername(preCookies["deviceId"]!!))
-      put("e_r", true)
-      put("header", getParamsHeader(preCookies))
-    }
-    val bodyStr = eapiParamsEncrypt(path.replace("eapi", "api"), params)
-    val req = Request.Builder()
-      .url(apiBase + path)
-      .post(
-        RequestBody.Companion.create(
-          "application/x-www-form-urlencoded".toMediaType(),
-          bodyStr
-        )
-      )
-      .header("accept", "*/*")
-      .header("content-type", "application/x-www-form-urlencoded")
-      .header("Cookie", preCookies.entries.joinToString("; ") { "${it.key}=${it.value}" })
-      .header("mconfig-info", """{"IuRPVVmc3WWul9fT":{"version":733184,"appver":"3.1.3.203419"}}""")
-      .header("origin", "orpheus://orpheus")
-      .header(
-        "user-agent",
-        "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/3.1.3.203419"
-      )
-      .header("sec-ch-ua", "\"Chromium\";v=\"91\"")
-      .header("sec-ch-ua-mobile", "?0")
-      .header("sec-fetch-site", "cross-site")
-      .header("sec-fetch-mode", "cors")
-      .header("sec-fetch-dest", "empty")
-//      .header("accept-encoding", "gzip, deflate, br")
-      .header("accept-language", "en-US,en;q=0.9")
-      .build()
-
-    okHttpClient.newCall(req).execute().use { resp ->
-      if (!resp.isSuccessful) {
-        throw IllegalStateException("NetEase anonymous login failed: HTTP ${resp.code}")
-      }
+    val loginParams = JSONObject().put("username", getAnonymousUsername(deviceId))
+    postEapi("/eapi/register/anonimous", loginParams, preCookies).use { resp ->
       val respBytes = resp.body?.bytes() ?: ByteArray(0)
-      val jsonStr = eapiResponseDecrypt(respBytes)
-      val obj = JSONObject(jsonStr)
-      Timber.Forest.i("ne anonymous login code: ${obj.optInt("code")}")
-      // Collect cookies
-      val setCookies = resp.headers("Set-Cookie")
+      val obj = if (resp.isSuccessful) {
+        runCatching { JSONObject(eapiResponseDecrypt(respBytes)) }.getOrNull()
+      } else null
+      val code = obj?.optInt("code", 0) ?: 0
+
       val cookieMap = LinkedHashMap<String, String>(preCookies)
-      setCookies.forEach {
-        val part = it.substringBefore(';')
-        val kv = part.split('=', limit = 2)
-        if (kv.size == 2) {
-          val k = kv[0]
-          val v = kv[1]
-          if (k in listOf("NMTID", "MUSIC_A", "__csrf")) {
-            cookieMap[k] = v
-          }
+      resp.headers("Set-Cookie").forEach {
+        val kv = it.substringBefore(';').split('=', limit = 2)
+        if (kv.size == 2 && kv[0] in listOf("NMTID", "MUSIC_A", "__csrf")) {
+          cookieMap[kv[0]] = kv[1]
         }
       }
-      // remove empty values
-      val iterator = cookieMap.iterator()
-      while (iterator.hasNext()) {
-        val e = iterator.next()
-        if (e.value.isEmpty()) iterator.remove()
-      }
-      cookies.clear()
-      cookies.putAll(cookieMap)
+      cookieMap.entries.removeAll { it.value.isEmpty() }
 
-      userId = obj.optLong("userId", 0L)
-      // csrf 15天过期，这里设置 10 天缓存
-      expireTs = nowSeconds() + 864000
-      inited = true
+      val hasMusicA = !cookieMap["MUSIC_A"].isNullOrEmpty()
+      if (resp.isSuccessful && code == 200 && hasMusicA) {
+        // csrf 15天过期，这里设置 10 天缓存
+        val newSession = Session(cookieMap.toMap(), nowSeconds() + 864000)
+        session = newSession
+        Timber.i("ne anonymous login success: code=$code")
+        return newSession
+      }
+
+      if (code == 405) {
+        throw markRateLimited("/eapi/register/anonimous", obj?.optString("message", "rate limited").orEmpty())
+      }
+      Timber.w("ne anonymous login failed: http=${resp.code}, code=$code, hasMusicA=$hasMusicA")
+      throw IllegalStateException("NetEase anonymous login failed: http=${resp.code} code=$code")
     }
   }
 
-  private fun eapiRequest(path: String, params: JSONObject): JSONObject {
-    params.put("e_r", true)
-    params.put("header", getParamsHeader(cookies))
-    val bodyStr = eapiParamsEncrypt(path.replace("eapi", "api"), params)
-
-    initIfNeeded()
-
-    val req = Request.Builder()
-      .url(apiBase + path)
-      .post(
-        RequestBody.Companion.create(
-          "application/x-www-form-urlencoded".toMediaType(),
-          bodyStr
-        )
-      )
-      .header("accept", "*/*")
-      .header("content-type", "application/x-www-form-urlencoded")
-      .header("Cookie", buildCookieHeader())
-      .header("mconfig-info", """{"IuRPVVmc3WWul9fT":{"version":733184,"appver":"3.1.3.203419"}}""")
-      .header("origin", "orpheus://orpheus")
-      .header(
-        "user-agent",
-        "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Safari/537.36 Chrome/91.0.4472.164 NeteaseMusicDesktop/3.1.3.203419"
-      )
-      .header("sec-ch-ua", "\"Chromium\";v=\"91\"")
-      .header("sec-ch-ua-mobile", "?0")
-      .header("sec-fetch-site", "cross-site")
-      .header("sec-fetch-mode", "cors")
-      .header("sec-fetch-dest", "empty")
-//      .header("accept-encoding", "gzip, deflate, br")
-      .header("accept-language", "en-US,en;q=0.9")
-      .build()
-
-    okHttpClient.newCall(req).execute().use { resp ->
+  private fun executeEapi(path: String, rawParams: JSONObject, current: Session): JSONObject {
+    postEapi(path, rawParams, current.cookies).use { resp ->
       if (!resp.isSuccessful) {
         throw IllegalStateException("NetEase eapi request failed: HTTP ${resp.code}")
       }
       val respBytes = resp.body?.bytes() ?: ByteArray(0)
-      val jsonStr = eapiResponseDecrypt(respBytes)
-      val obj = JSONObject(jsonStr)
-      if (obj.optInt("code") != 200) {
-        val msg = obj.optString("message", "unknown")
-        throw IllegalStateException("ne API error: code=${obj.optInt("code")} msg=$msg")
-      }
-      return obj
+      return JSONObject(eapiResponseDecrypt(respBytes))
     }
+  }
+
+  private fun eapiRequest(path: String, params: JSONObject): JSONObject {
+    checkCooldown(path)
+    // 必须先完成匿名登录再构建加密参数中的 header
+    var current = ensureSession()
+    var obj = executeEapi(path, params, current)
+    val firstCode = obj.optInt("code")
+    if (firstCode in setOf(301, 400)) {
+      Timber.w("ne API code=$firstCode on $path, refreshing session and retrying once")
+      current = ensureSession(expired = current)
+      obj = executeEapi(path, params, current)
+    }
+    val code = obj.optInt("code")
+    if (code != 200) {
+      val msg = obj.optString("message", "unknown")
+      if (code == 405) throw markRateLimited(path, msg)
+      throw IllegalStateException("ne API error: code=$code msg=$msg")
+    }
+    return obj
   }
 
   /**
@@ -379,5 +372,9 @@ class NetEaseClient @Inject constructor(
       obj.optJSONObject("lrc")?.optString("lyric"),
       obj.optJSONObject("tlyric")?.optString("lyric")
     )
+  }
+
+  companion object {
+    private const val RATE_LIMIT_COOLDOWN_MS = 30_000L
   }
 }

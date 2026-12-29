@@ -18,21 +18,16 @@ import remix.myplayer.data.model.audio.Genre
 import remix.myplayer.data.model.audio.PlayList
 import remix.myplayer.data.model.audio.Song
 import remix.myplayer.data.model.audio.SourceId
-import remix.myplayer.data.model.lastfm.Image
 import remix.myplayer.data.prefs.CoverPrefs
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.data.prefs.SettingPrefs.Companion.DOWNLOAD_COVER_ALWAYS
 import remix.myplayer.data.prefs.SettingPrefs.Companion.DOWNLOAD_COVER_WIFI_ONLY
 import remix.myplayer.data.prefs.SettingPrefs.Companion.DOWNLOAD_LASTFM
-import remix.myplayer.lyric.provider.SearchScorer
 import remix.myplayer.repo.CustomCoverStore
 import remix.myplayer.repo.PlayListRepository
 import remix.myplayer.repo.SongMetadataRepository
 import remix.myplayer.repo.usecase.GetItemSongsUseCase
 import remix.myplayer.repo.usecase.SongSortPolicy
-import remix.myplayer.request.netease.NetEaseClient
-import remix.myplayer.request.network.LastFMApi
-import remix.myplayer.util.SearchKeyUtil
 import remix.myplayer.util.Util
 import remix.myplayer.util.ext.checkWorkerThread
 import timber.log.Timber
@@ -45,8 +40,8 @@ import javax.inject.Singleton
 @Singleton
 class CoverUriResolver @Inject constructor(
   @param:ApplicationContext private val context: Context,
-  private val neClient: NetEaseClient,
-  private val lastFMApi: LastFMApi,
+  private val netEaseProvider: NetEaseCoverProvider,
+  private val lastFmProvider: LastFmCoverProvider,
   private val settingPrefs: SettingPrefs,
   private val coverPrefs: CoverPrefs,
   private val getItemSongs: GetItemSongsUseCase,
@@ -121,6 +116,7 @@ class CoverUriResolver @Inject constructor(
   // depends on the actual songs being tried.
   suspend fun resolveSources(model: APlayerModel, diskKey: String): CoverSources {
     checkWorkerThread()
+
     if (model is Song) return CoverSources(diskKey, songCandidates(model))
 
     val songs = when (model) {
@@ -185,68 +181,29 @@ class CoverUriResolver @Inject constructor(
   }
 
   private suspend fun fetchNetwork(initialModel: APlayerModel): Uri? {
-    if (!canDownloadCover()) return null
+    if (!canDownloadCover()) {
+      Timber.v("Skip network cover (autoDownload=${settingPrefs.autoDownloadCover}): ${initialModel.coverLogLabel()}")
+      return null
+    }
 
+    val provider = if (downloadFromLastFM()) lastFmProvider else netEaseProvider
     return try {
       val model = if (initialModel is Song && initialModel.isRemote()) {
         songMetadataRepository.getOrFetch(initialModel)
       } else initialModel
-      val url = if (downloadFromLastFM()) fetchLastFM(model) else fetchNetEase(model)
-      url?.takeIf { it.isNotEmpty() }?.toUri()
+      val url = provider.fetch(model)
+      if (url.isNullOrEmpty()) {
+        Timber.d("Network cover not found: ${model.coverLogLabel()}, source=${provider.name}")
+        null
+      } else {
+        url.toUri()
+      }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      Timber.v(e)
+      Timber.w(e, "Network cover fetch failed: ${initialModel.coverLogLabel()}, source=${provider.name}")
       null
     }
-  }
-
-  private suspend fun fetchLastFM(model: APlayerModel): String? {
-    val images = when (model) {
-      is Song -> lastFMApi.searchLastFMAlbum(model.album, model.artist, null).album?.image
-      is Album -> lastFMApi.searchLastFMAlbum(model.album, model.artist, null).album?.image
-      is Artist -> lastFMApi.searchLastFMArtist(model.artist, null).artist?.image
-      else -> return null
-    }
-    return getLargestImageUrl(images)
-  }
-
-  private suspend fun fetchNetEase(model: APlayerModel): String? {
-    for (key in SearchKeyUtil.getSearchKeys(model).take(CANDIDATE_KEY_NUMBER)) {
-      val url = when (model) {
-        is Song -> neClient.searchSongList(key.value)
-          .map { ne ->
-            ne to SearchScorer.calculateSongScoreWithKeyKind(
-              targetSong = model,
-              candidateTitle = ne.name,
-              candidateArtist = ne.ar?.joinToString(", ") { it.name ?: "" },
-              candidateAlbum = ne.al?.name,
-              candidateDuration = ne.dt,
-              keyword = key.value,
-              keyKind = key.kind
-            )
-          }
-          .filter { it.second.isValid }
-          .maxByOrNull { it.second.score }
-          ?.first?.al?.picUrl
-
-        is Album -> neClient.searchAlbumList(key.value)
-          .map { ne -> ne to SearchScorer.calculateAlbumScore(model, ne.name, null) }
-          .filter { it.second.isValid }
-          .maxByOrNull { it.second.score }
-          ?.first?.picUrl
-
-        is Artist -> neClient.searchArtistList(key.value)
-          .map { ne -> ne to SearchScorer.calculateArtistScore(model, ne.name) }
-          .filter { it.second.isValid }
-          .maxByOrNull { it.second.score }
-          ?.first?.picUrl
-
-        else -> return null
-      }
-      if (!url.isNullOrEmpty()) return url
-    }
-    return null
   }
 
   private fun shouldLoadEmbeddedCover(song: Song): Boolean =
@@ -262,20 +219,16 @@ class CoverUriResolver @Inject constructor(
     }
   }
 
-  private fun getLargestImageUrl(images: List<Image>?): String? {
-    val imageUrls = images.orEmpty().associate { (it.size?.uppercase() ?: "UNKNOWN") to it.text }
-    val size = LASTFM_IMAGE_SIZES.firstOrNull { it in imageUrls } ?: return null
-    return imageUrls[size]
-  }
-
   companion object {
-
-    private val LASTFM_IMAGE_SIZES = listOf("MEGA", "EXTRALARGE", "LARGE", "MEDIUM", "SMALL", "UNKNOWN")
-
-    private const val CANDIDATE_KEY_NUMBER = 1
-
     private const val MAX_CANDIDATE_SONGS = 5
   }
+}
+
+internal fun APlayerModel.coverLogLabel(): String = when (this) {
+  is Song -> "Song($artist - $title, album=$album, dt=$duration)"
+  is Album -> "Album($artist - $album)"
+  is Artist -> "Artist($artist)"
+  else -> "${javaClass.simpleName}(${getKey()})"
 }
 
 @EntryPoint
