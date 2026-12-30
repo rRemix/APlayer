@@ -47,6 +47,7 @@ import remix.myplayer.data.prefs.CoverPrefs
 import remix.myplayer.data.prefs.PlaybackRecordPrefs
 import remix.myplayer.data.prefs.SettingPrefs
 import remix.myplayer.data.remote.RemoteFileSystemFactory
+import remix.myplayer.data.remote.smb.SmbFileSystem
 import remix.myplayer.helper.ItemsSorter
 import remix.myplayer.helper.SortOrder
 import remix.myplayer.data.adapter.AndroidSongMetadataReader
@@ -153,6 +154,23 @@ class SourceSongsTest {
     assertEquals(keys, restarted.songsByIdentity(keys).map { it.songIdentity })
     assertEquals("https://dav.test/Music/%E6%AD%8C%20%25.flac", loaded[1].data)
     assertFalse(loaded.last().data.contains("password"))
+  }
+
+  @Test
+  fun smbPlaybackResolvesSavedServersWithOrWithoutScheme() = runBlocking {
+    for (host in listOf("192.168.123.45", "nas.test:4450")) {
+      for (server in listOf(host, "smb://$host")) {
+        smb.server = server
+        db.smbDao().insertOrReplace(smb)
+        val source = smb.musicSource()
+        assertEquals("smb://$host/Music", source.root)
+        val song = source.song("album/歌 1.wav", "歌 1.wav")
+        assertEquals("smb://$host/Music/album/%E6%AD%8C%201.wav", song.data)
+        val locator = sources.resolve(song).locator
+        assertEquals("smb://WORK;user:smb-password@$host/Music/album/%E6%AD%8C%201.wav", locator)
+        assertEquals("album/歌 1.wav", SmbFileSystem.fromUrl(locator).second)
+      }
+    }
   }
 
   @Test

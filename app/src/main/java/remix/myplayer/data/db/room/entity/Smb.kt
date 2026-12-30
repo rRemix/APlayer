@@ -35,6 +35,8 @@ data class Smb(
     return server.removePrefix("smb://")
   }
 
+  fun getServerUrl(): String = "smb://${getHost()}"
+
   fun getRelativePath(path: String): String {
     val root = getRoot()
     return if (path.startsWith(root)) {

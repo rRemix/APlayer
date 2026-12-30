@@ -50,7 +50,7 @@ class SmbFileSystem private constructor(
 
   companion object {
     fun fromConfig(smb: Smb): SmbFileSystem {
-      val uri = Uri.parse(if (smb.server.startsWith("smb://")) smb.server else "smb://${smb.server}")
+      val uri = Uri.parse(smb.getServerUrl())
       return make(uri, smb.share, smb.account, smb.pwd, smb.domain.orEmpty())
     }
 

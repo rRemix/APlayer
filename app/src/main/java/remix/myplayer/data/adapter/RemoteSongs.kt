@@ -40,7 +40,7 @@ fun WebDav.musicSource() = MusicSource(
 
 fun Smb.musicSource() = MusicSource(
   SourceId("smb:$id"), MusicSourceType.SMB, alias,
-  RemotePaths.withoutCredentials(server).trimEnd('/').toUri().buildUpon()
+  RemotePaths.withoutCredentials(getServerUrl()).trimEnd('/').toUri().buildUpon()
     .appendPath(share.trim('/', '\\')).build().toString()
 )
 
