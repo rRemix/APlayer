@@ -9,6 +9,7 @@ import android.content.pm.ProviderInfo
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import androidx.core.content.IntentCompat
 import androidx.room.Room
 import android.os.Looper
 import kotlinx.coroutines.Dispatchers
@@ -54,8 +55,11 @@ import remix.myplayer.data.adapter.AndroidSongMetadataReader
 import remix.myplayer.repo.usecase.DeleteSongUseCase
 import remix.myplayer.repo.usecase.GetItemSongsUseCase
 import remix.myplayer.repo.usecase.ObserveItemSongsUseCase
+import remix.myplayer.repo.usecase.PlayFromUriUseCase
 import remix.myplayer.repo.usecase.SongSortPolicy
 import remix.myplayer.data.model.audio.SongMetadata
+import remix.myplayer.service.Command
+import remix.myplayer.service.MusicService
 import remix.myplayer.service.PlayQueueStore
 
 @RunWith(RobolectricTestRunner::class)
@@ -248,6 +252,26 @@ class SourceSongsTest {
     media.denied = false
     library.refresh()
     assertEquals(listOf(SongIdentity.local(1), remote), lists.observePlayList(id).first()!!.songIdentities)
+  }
+
+  @Test
+  fun openingSmallMp3ByUriBypassesSizeFilterWithoutChangingLibrary() = runBlocking {
+    val context = RuntimeEnvironment.getApplication()
+    val open = PlayFromUriUseCase(context, songs, library)
+    media.paths = mapOf(1L to "/music/out2_44s.mp3", 2L to "/music/out2_43s.mp3")
+    media.sizes = mapOf(1L to 1_057_847L, 2L to 1_034_024L)
+    library.refresh()
+    val snapshot = library.snapshots.value
+    assertEquals(listOf(1L), snapshot.songs.map { it.mediaStoreId })
+
+    for (uri in listOf("content://media/external/audio/media/2", "file:///music/out2_43s.mp3")) {
+      open(Uri.parse(uri))
+      val intent = checkNotNull(shadowOf(context).nextStartedService)
+      assertEquals(Command.PLAY_TEMP, intent.getIntExtra(MusicService.EXTRA_COMMAND, -1))
+      val song = checkNotNull(IntentCompat.getSerializableExtra(intent, MusicService.EXTRA_SONG, Song::class.java))
+      assertEquals(2L, song.mediaStoreId)
+      assertSame(snapshot, library.snapshots.value)
+    }
   }
 
   @Test
@@ -605,6 +629,7 @@ class SourceSongsTest {
     var returnNull = false
     var returnNullIds = false
     var paths = emptyMap<Long, String>()
+    var sizes = emptyMap<Long, Long>()
     var albumArtists = emptyMap<Long, String>()
     var supportsAlbumArtist = true
     var genreMembers = listOf(1L, 2L, 999L)
@@ -626,10 +651,18 @@ class SourceSongsTest {
       }
       if (returnNullIds && columns.size == 1 && columns[0] == "_id") return null
       val minSize = Regex("""_size > (\d+)""").find(selection.orEmpty())?.groupValues?.get(1)?.toLong()
-      val requested = if (selection?.contains("_id IN (") == true || selection?.contains("_id=?") == true)
-        args.orEmpty().mapNotNull { it.toLongOrNull() }.toSet() else ids.toSet()
+      val uriId = uri.lastPathSegment?.toLongOrNull()
+      val requested = when {
+        uriId != null -> setOf(uriId)
+        selection?.contains("_id IN (") == true || selection?.contains("_id=?") == true ->
+          args.orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+        else -> ids.toSet()
+      }
       return MatrixCursor(columns).apply {
-        ids.filter { it in requested && (minSize == null || 2_000_000L > minSize) }.forEach { id -> addRow(columns.map<String, Any> { column -> when (column) {
+        ids.filter { id ->
+          id in requested && (minSize == null || (sizes[id] ?: 2_000_000L) > minSize) &&
+            (selection?.contains("_data=?") != true || paths[id] == args?.firstOrNull())
+        }.forEach { id -> addRow(columns.map<String, Any> { column -> when (column) {
           "_id" -> id
           "title", "_display_name" -> "Song $id"
           "title_key" -> id.toString()
@@ -638,7 +671,7 @@ class SourceSongsTest {
           "album_artist" -> albumArtists[id].orEmpty()
           "duration" -> 1000L
           "date_modified", "date_added", "track" -> id
-          "_size" -> 2_000_000L
+          "_size" -> sizes[id] ?: 2_000_000L
           "year" -> 2026
           else -> 1L
         } }.toTypedArray()) }

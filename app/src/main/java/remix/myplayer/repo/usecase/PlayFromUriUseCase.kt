@@ -1,7 +1,5 @@
 package remix.myplayer.repo.usecase
 
-import android.util.Log
-
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -9,6 +7,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +18,6 @@ import remix.myplayer.misc.MediaScanner
 import remix.myplayer.repo.SongRepository
 import remix.myplayer.repo.SongQuery
 import remix.myplayer.repo.MediaStoreLibrary
-import remix.myplayer.data.model.audio.SongIdentity
 import remix.myplayer.service.Command
 import remix.myplayer.service.MusicService
 import remix.myplayer.ui.nav.MessageNotifier
@@ -37,7 +35,7 @@ class PlayFromUriUseCase @Inject constructor(
 
   suspend operator fun invoke(uri: Uri) = withContext(Dispatchers.IO) {
     Timber.v("playFromUri, uri: $uri")
-    var songs = emptyList<Song>()
+    var song: Song? = null
     if (uri.scheme != null && uri.authority != null) {
       when (uri.scheme) {
         ContentResolver.SCHEME_CONTENT -> {
@@ -49,25 +47,21 @@ class PlayFromUriUseCase @Inject constructor(
           }
 
           songId?.toLongOrNull()?.let { id ->
-            val keys = listOf(SongIdentity.local(id))
-            songs = songRepo.songsByIdentity(keys)
-            if (songs.isEmpty()) {
-              mediaStoreLibrary.refresh()
-              songs = songRepo.songsByIdentity(keys)
-            }
+            song = mediaStoreLibrary.findSongById(id)
           }
         }
 
+        ContentResolver.SCHEME_FILE -> Unit // Match the full path below, even for duplicate names.
         else -> {
           // 通过displayName查找
           val displayName = uri.lastPathSegment
           if (!displayName.isNullOrEmpty()) {
-            songs = songRepo.localSongs(SongQuery(displayName = displayName))
+            song = songRepo.localSongs(SongQuery(displayName = displayName)).firstOrNull()
           }
         }
       }
     }
-    if (songs.isEmpty()) {
+    if (song == null) {
       var songFile: File? = null
       if (uri.authority != null && uri.authority == "com.android.externalstorage.documents") {
         val path = uri.path?.split(":".toRegex(), 2)?.get(1)
@@ -75,7 +69,7 @@ class PlayFromUriUseCase @Inject constructor(
           songFile = File(getExternalStorageDirectory(), path)
         }
       }
-      if (songFile == null) {
+      if (songFile == null && uri.scheme == ContentResolver.SCHEME_CONTENT) {
         val path = getFilePathFromUri(uri)
         if (path != null) {
           songFile = File(path)
@@ -86,8 +80,8 @@ class PlayFromUriUseCase @Inject constructor(
       }
       if (songFile != null) {
         Timber.v("playFromUri, songFile: $songFile")
-        songs = songRepo.localSongs(SongQuery(path = songFile.absolutePath))
-        if (songs.isEmpty()) {
+        song = mediaStoreLibrary.findSongByPath(songFile.absolutePath)
+        if (song == null) {
           // 有可能是刚添加的歌曲，扫描一次再查询
           withTimeout(2_000) {
             MediaScanner(context).scanSingleFile(context, songFile)
@@ -97,20 +91,17 @@ class PlayFromUriUseCase @Inject constructor(
           }
 
           mediaStoreLibrary.refresh()
-          songs = songRepo.localSongs(SongQuery(path = songFile.absolutePath))
+          song = mediaStoreLibrary.findSongByPath(songFile.absolutePath)
         }
       }
     }
-    Timber.v("playFromUri songs: $songs")
-    if (songs.isNotEmpty()) {
+    Timber.v("playFromUri song: $song")
+    if (song != null) {
       context.startService(
         Intent(context, MusicService::class.java).run {
           action = MusicService.ACTION_CMD
           putExtra(MusicService.EXTRA_COMMAND, Command.PLAY_TEMP)
-          putExtra(
-            MusicService.EXTRA_SONG,
-            songs.first()
-          )
+          putExtra(MusicService.EXTRA_SONG, song)
         }
       )
     } else {

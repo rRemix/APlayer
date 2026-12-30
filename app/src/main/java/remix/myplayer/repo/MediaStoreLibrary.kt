@@ -54,7 +54,7 @@ class MediaStoreLibrary @Inject constructor(
   }
 
   private suspend fun scanAndPublish() {
-    val songs = scanSongs() ?: return
+    val songs = querySongs() ?: return
     // User filters only affect the snapshot; cleanup needs every existing MediaStore ID.
     queryAllIds()?.let { existing ->
       val missing = playListDao.localKeys().filterNot { it in existing }
@@ -98,8 +98,18 @@ class MediaStoreLibrary @Inject constructor(
     }
   }
 
-  /** Null means incomplete/denied; an empty list is a successful empty scan. */
-  private fun scanSongs(): List<Song>? {
+  /** Queries MediaStore by ID, bypassing only the library size filter. */
+  suspend fun findSongById(id: Long): Song? = withContext(Dispatchers.IO) {
+    querySongs(Audio.Media._ID to id.toString())?.firstOrNull()
+  }
+
+  /** Queries MediaStore by exact path, bypassing only the library size filter. */
+  suspend fun findSongByPath(path: String): Song? = withContext(Dispatchers.IO) {
+    querySongs(Audio.Media.DATA to path)?.firstOrNull()
+  }
+
+  /** Null means incomplete/denied; an empty list is a successful empty query. */
+  private fun querySongs(match: Pair<String, String>? = null): List<Song>? {
     val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       Manifest.permission.READ_MEDIA_AUDIO
     } else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -112,11 +122,18 @@ class MediaStoreLibrary @Inject constructor(
       val blacklist = settings.blacklist
       val selection = buildList {
         add("${Audio.Media.DATA} != ''")
-        add("${Audio.Media.SIZE} > ${settings.scanSize}")
+        if (match == null) {
+          add("${Audio.Media.SIZE} > ${settings.scanSize}")
+        } else {
+          add("${match.first}=?")
+        }
         if (excludedIds.isNotEmpty()) add("${Audio.Media._ID} NOT IN (${excludedIds.joinToString()})")
         repeat(blacklist.size) { add("${Audio.Media.DATA} NOT LIKE ?") }
       }.joinToString(" AND ")
-      val args = blacklist.map { "$it%" }.toTypedArray()
+      val args = buildList {
+        if (match != null) add(match.second)
+        blacklist.forEach { add("$it%") }
+      }.toTypedArray()
       val cursor = try {
         context.contentResolver.query(uri, projection, selection, args, null)
       } catch (error: RuntimeException) {
