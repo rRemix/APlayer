@@ -3,6 +3,7 @@
   <string name="tab_song">Músicas</string>
   <string name="tab_album">Álbuns</string>
   <string name="tab_artist">Artistas</string>
+  <string name="tab_playlist">Playlists</string>
   <string name="tab_folder">Pastas</string>
   <string name="tab_genre">Gêneros</string>
   <string name="tab_remote">Remoto</string>
@@ -101,6 +102,7 @@
   <string name="song_detail">Detalhes da música</string>
   <string name="song_edit">Editor de tags</string>
   <string name="common">Geral</string>
+  <string name="setting_common_desc">Idioma, tamanho da fonte e importação/exportação de playlist</string>
   <string name="ui_font_size">Tamanho da fonte da interface</string>
   <string name="ui_font_size_preview">Texto de exemplo</string>
   <string name="lrc">Letra</string>
@@ -114,12 +116,16 @@
   <string name="navigation_is_show">Colorir a barra de navegação</string>
   <string name="shake">Agitar</string>
   <string name="shake_tip">Agite o aparelho para trocar de música</string>
+  <string name="predictive_back">Animação de voltar preditivo</string>
+  <string name="predictive_back_tip">Visualize a tela anterior enquanto desliza para voltar</string>
+  <string name="color">Aparência</string>
   <string name="setting_color_desc">Cores do tema e aparência</string>
   <string name="setting_play_desc">Reprodução, foco de áudio e transições suaves</string>
   <string name="audio_decoder_mode">Decodificador de áudio</string>
   <string name="audio_decoder_mode_tip">Se alguma música tocar de forma estranha, tente mudar para “Usar FFmpeg” e reinicie o app</string>
   <string name="audio_decoder_mode_default">Padrão</string>
   <string name="audio_decoder_mode_ffmpeg">Usar FFmpeg</string>
+  <string name="setting_library_desc">Exibição, digitalização e filtragem na biblioteca</string>
   <string name="setting_playing_screen_desc">Organização e comportamento da tela Tocando agora</string>
   <string name="setting_cover_desc">Capas e opções de download</string>
   <string name="setting_notification_desc">Estilo e controles da notificação</string>
@@ -150,6 +156,7 @@
   <string name="illegal_arg">Erro de parâmetros</string>
   <string name="searching">Buscando…</string>
   <string name="no_lrc">Sem letra</string>
+  <string name="local_list">Playlist</string>
   <string name="next_song">Próxima música: %s</string>
   <string name="please_wait">Aguarde…</string>
   <string name="setting">Configurações</string>
@@ -176,6 +183,8 @@
   <string name="closed_desktop_lrc">Letra flutuante desativada</string>
   <string name="opened_desktop_lrc">Letra flutuante ativada</string>
   <string name="statusbar_lrc">Letra na barra de status</string>
+  <string name="bluetooth_lyric_title">Letras do Bluetooth do carro</string>
+  <string name="bluetooth_lyric_tip">Dirija com segurança quando ativado</string>
   <string name="lyric_translation_title">Tradução da letra</string>
   <string name="lyric_translation_tip">Mostrar as linhas traduzidas quando a fonte da letra as fornecer</string>
   <string name="ignore_lrc">Ignorar letra</string>
@@ -221,6 +230,7 @@
   <string name="already_add_to_next_song">Adicionada como próxima</string>
   <string name="add_to_next_song">Reproduzir a seguir</string>
   <string name="delete_source">Excluir também o arquivo original</string>
+  <string name="kugou">Kugou</string>
   <string name="netease">NetEase</string>
   <string name="cancel_timer">Cancelar o timer de sono</string>
   <string name="start_timer">Iniciar o timer de sono</string>
@@ -247,6 +257,7 @@
   <string name="playlist_import">Importar playlist</string>
   <string name="playlist_import_tip">Importar playlists de arquivos externos ou de outros players para uma playlist existente ou nova</string>
   <string name="import_fail">Falha ao importar: %s</string>
+  <string name="alipay">Alipay</string>
   <string name="cant_share_song">Não foi possível compartilhar este arquivo; já estamos cientes do problema</string>
   <string name="play_breakpoint">Lembrar a posição de reprodução</string>
   <string name="source_open_action">Ao abrir uma pasta ou playlist</string>
@@ -305,6 +316,7 @@
   <string name="speed">Velocidade de reprodução</string>
   <string name="embedded_lyric">Incorporada</string>
   <string name="default_lyric_priority">Padrão</string>
+  <string name="local">Local</string>
   <string name="restore_songs">Restaurar músicas</string>
   <string name="restore_songs_tip">Restaurar músicas removidas da biblioteca</string>
   <string name="alread_restore_songs">As músicas removidas foram restauradas</string>
@@ -383,6 +395,7 @@
   <string name="play_skip_intro_outro_tip">Pular automaticamente o tempo definido no início e no fim de cada música</string>
   <string name="play_skip_intro_seconds">Introdução a pular</string>
   <string name="play_skip_outro_seconds">Final a pular</string>
+  <string name="play_skip_seconds_value">%1$d s</string>
   <string name="play_replay_gain">ReplayGain</string>
   <string name="play_replay_gain_disabled">Desativado</string>
   <string name="play_replay_gain_disabled_tip">Desativado</string>
